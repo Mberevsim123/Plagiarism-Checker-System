@@ -2,7 +2,7 @@
 # Web application
 Flask==3.1.3
 Werkzeug==3.1.9
-gunicorn==23.0.0
+gunicorn==27.0.1
 # Semantic engine
 scikit-learn==1.9.1
 numpy==1.26.4
