@@ -1,5 +1,5 @@
 -r requirements.txt
-pytest==8.4.2
+pytest==9.2.0
 # evaluate.py charts (optional)
 matplotlib>=3.7
 pandas>=2.0
