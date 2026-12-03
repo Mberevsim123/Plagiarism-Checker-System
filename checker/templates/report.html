@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, verdict_badge, category_badge, level, post_button, empty with context %}
+{% block title %}Report: {{ r.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('main.history') if r.user_id == current_user.user_id else url_for('main.all_reports') }}">Reports</a>{{ icon('chevron-right', 'sm') }}<b>{{ r.title }}</b>{% endblock %}
+{% block content %}
+{% set lv = level(r.verdict) %}
+{% set C = 326.73 %}
+<div class="page-head">
+  <div>
+    <h1>{{ r.title }}</h1>
+    <p>{{ r.file_name }} · {{ r.word_count|num }} words · checked {{ r.created_at|dt }} UTC{% if r.user_id != current_user.user_id %} · submitted by <b>{{ r.full_name or 'Deleted user' }}</b>{% endif %}</p>
+  </div>
+  <div class="actions no-print">
+    {{ post_button(url_for('main.report_rerun', rid=r.report_id), 'Re-run', icon_name='refresh', cls='btn-secondary', title=None) }}
+    <a class="btn btn-secondary" href="{{ url_for('main.report_csv', rid=r.report_id) }}">{{ icon('download', 'sm') }}CSV</a>
+    <button class="btn btn-secondary" type="button" data-print>{{ icon('printer', 'sm') }}Print / PDF</button>
+    {% if can_delete %}{{ post_button(url_for('main.report_delete', rid=r.report_id), 'Delete', icon_name='trash', cls='btn-danger-ghost', confirm='Delete this report permanently? This cannot be undone.') }}{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="summary">
+      <div class="gauge {{ lv }}" role="img" aria-label="Overall semantic similarity {{ r.overall_score|pct }}">
+        <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray: {{ '%.2f'|format(C * ([r.overall_score, 1]|min)) }} {{ C }}"/></svg>
+        <div class="val"><b>{{ r.overall_score|pct }}</b><span>similarity</span></div>
+      </div>
+      <div class="facts">
+        <div class="verdict-line"><h2 class="verdict-title {{ lv }}">{{ icon('alert-octagon' if lv == 'crit' else 'alert' if lv == 'warn' else 'check-circle') }}{{ r.verdict }}</h2></div>
+        <p class="text-2" style="margin:0">
+          {% if r.verdict == 'Plagiarism suspected' %}The document as a whole is semantically very close to existing sources. Review the highlighted sentences below.
+          {% elif r.verdict == 'Review recommended' %}Overall similarity is below the plagiarism threshold, but {% if composition.direct %}{{ composition.direct }} sentence{{ 's closely copy' if composition.direct != 1 else ' closely copies' }} an existing source{% else %}{{ '%.0f'|format(r.flagged_pct) }}% of sentences closely match existing sources{% endif %} and should be reviewed.
+          {% else %}Most sentences show no close semantic match in the repository.{% endif %}
+        </p>
+        <div class="mini-stats">
+          <div><b>{{ total }}</b><span>Sentences analysed</span></div>
+          <div><b>{{ composition.direct }}</b><span>Direct matches</span></div>
+          <div><b>{{ composition.para }}</b><span>Paraphrased</span></div>
+          <div><b>{{ '%.0f'|format(r.flagged_pct) }}%</b><span>Sentences flagged</span></div>
+          <div><b>{{ sources|length }}</b><span>Sources matched</span></div>
+        </div>
+      </div>
+    </div>
+    {% if total %}
+    <div style="margin-top:18px">
+      <div class="stackbar" role="img" aria-label="{{ composition.direct }} direct, {{ composition.para }} paraphrased, {{ composition.original }} original sentences">
+        <i class="crit" style="width:{{ composition.direct / total * 100 }}%"></i><i class="warn" style="width:{{ composition.para / total * 100 }}%"></i><i class="good" style="width:{{ composition.original / total * 100 }}%"></i>
+      </div>
+      <div class="legend"><span><i class="sw crit"></i>Direct match <b>{{ composition.direct }}</b></span><span><i class="sw warn"></i>Paraphrased <b>{{ composition.para }}</b></span><span><i class="sw good"></i>Original <b>{{ composition.original }}</b></span>
+        <span class="muted" style="margin-left:auto">Model: {{ r.model_version or 'semantic' }}</span></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% macro src_attrs(x) -%}
+{%- set private = x.match_source == 'submission' and not is_staff() -%}
+data-score="{{ '%.4f'|format(x.score) }}" data-cat="{{ x.category }}" data-origin="{{ x.match_source or '' }}"
+data-title="{{ ('Another student\'s submission' if private else x.matched_title) or '' }}"
+data-source="{{ ('Matched text is hidden to protect the other student\'s privacy.' if private else x.matched_sentence) or '' }}"
+{%- if x.matched_document_id in live and not private %} data-href="{{ url_for('main.document', did=x.matched_document_id, s=x.matched_sentence) }}"{% endif %}
+{%- endmacro %}
+
+<div class="grid grid-main">
+  <div class="card" style="margin-bottom:0">
+    <div class="card-head"><div><h2>Document</h2><p>Click a highlighted sentence to inspect its closest source.</p></div>
+      <div class="legend" style="margin:0"><span class="key"><i class="direct"></i>Direct</span><span class="key"><i class="para"></i>Paraphrased</span><span class="key"><i class="orig"></i>Original</span></div></div>
+    {% if rows %}
+    <div class="doc-text">{% for x in rows %}<span class="sent {{ 'direct' if x.category == 'Direct match' else 'para' if x.category == 'Paraphrased match' else 'orig' }}" tabindex="0" role="button" aria-label="{{ x.category }}, {{ x.score|pct }} similar" {{ src_attrs(x) }}>{{ x.sentence }}</span> {% endfor %}</div>
+    {% else %}{{ empty('file', 'No sentences', 'No analysable sentences were found in this document.') }}{% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card inspector" id="inspector" aria-label="Match inspector">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="card-head"><h2>Match inspector</h2>
+        <div class="nav-btns"><small data-f="pos" class="muted" style="align-self:center"></small>
+          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step="-1" aria-label="Previous flagged sentence">{{ icon('chevron-left', 'sm') }}</button>
+          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step="1" aria-label="Next flagged sentence">{{ icon('chevron-right', 'sm') }}</button>
+          <button class="btn btn-ghost btn-sm btn-icon sheet-close" type="button" data-sheet-close aria-label="Close inspector">{{ icon('x', 'sm') }}</button></div></div>
+      <div class="card-body">
+        <div class="placeholder">{{ icon('eye', 'lg') }}<p style="margin-top:8px">Select a sentence in the document to compare it with its closest source.</p></div>
+        <div class="ins-body" hidden>
+          <div class="sc"><b data-f="score"></b><span class="badge" data-f="badge"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span class="lbl"></span></span></div>
+          <div class="meter" data-f="meter" style="margin-bottom:16px"><i></i></div>
+          <div class="label">Submitted sentence</div>
+          <div class="quote" data-f="sentence"></div>
+          <div data-f="srcwrap">
+            <div class="label">Closest source sentence</div>
+            <div class="quote src" data-f="source"></div>
+            <div class="label">Source</div>
+            <p style="margin-bottom:4px"><a data-f="title" href="#"></a></p>
+            <small data-f="origin"></small>
+          </div>
+          <p class="muted" data-f="note" style="margin:14px 0 0;font-size:12.5px"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Matched sources</h2><p>Sources with at least one flagged sentence</p></div></div>
+      {% if sources %}
+      {% for s in sources %}
+        {% set private = s.origin == 'submission' and not is_staff() %}
+        <div class="src-row">
+          <div class="top"><div>
+            {% if s.id in live and not private %}<a href="{{ url_for('main.document', did=s.id) }}">{{ s.title }}</a>{% else %}<b>{{ 'Another student\'s submission' if private else s.title }}</b>{% endif %}
+            <div class="meta">{{ 'Submission' if s.origin == 'submission' else 'Repository' }} · {{ s.count }} sentence{{ 's' if s.count != 1 }}{% if s.direct %} · {{ s.direct }} direct{% endif %} · best {{ s.best|pct }}</div></div>
+            <b>{{ s.share|pct }}</b></div>
+          <div class="meter {{ 'crit' if s.direct else 'warn' }}" role="img" aria-label="{{ s.share|pct }} of sentences"><i style="width:{{ s.share * 100 }}%"></i></div>
+        </div>
+      {% endfor %}
+      {% else %}{{ empty('check-circle', 'No sources matched', 'No sentence reached the paraphrase threshold.') }}{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-head"><div><h2>Sentence breakdown</h2><p>Every sentence with its best match and similarity score</p></div></div>
+  <div class="tabs no-print" role="tablist" data-filter-group="#sentence-table">
+    <button class="active" type="button" role="tab" aria-selected="true" data-filter="all">All <span class="n">{{ total }}</span></button>
+    <button type="button" role="tab" aria-selected="false" data-filter="Direct match">Direct <span class="n">{{ composition.direct }}</span></button>
+    <button type="button" role="tab" aria-selected="false" data-filter="Paraphrased match">Paraphrased <span class="n">{{ composition.para }}</span></button>
+    <button type="button" role="tab" aria-selected="false" data-filter="Original">Original <span class="n">{{ composition.original }}</span></button>
+  </div>
+  <div class="table-wrap"><table class="table table-cards sentence-table" id="sentence-table">
+    <thead><tr><th>#</th><th>Submitted sentence</th><th>Similarity</th><th>Type</th><th>Closest source sentence</th></tr></thead>
+    <tbody>
+    {% for x in rows %}
+      {% set private = x.match_source == 'submission' and not is_staff() %}
+      <tr data-cat="{{ x.category }}">
+        <td class="muted hide-card"><a href="#" data-jump="{{ loop.index0 }}" title="Show in document">{{ loop.index }}</a></td>
+        <td class="sentence-cell title-cell">{{ x.sentence }}</td>
+        <td class="nowrap" data-label="Similarity"><b>{{ x.score|pct }}</b></td>
+        <td data-label="Type">{{ category_badge(x.category) }}</td>
+        <td class="sentence-cell text-2 source-cell" data-label="Closest source">{% if private %}<i>Another student's submission</i>{% else %}{{ x.matched_sentence or '—' }}{% if x.matched_title %}<br><small>{{ x.matched_title }}</small>{% endif %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+<div class="sheet-scrim" data-sheet-close></div>
+{% if composition.direct + composition.para %}<button class="inspect-fab" type="button" data-open-sheet>{{ icon('eye', 'sm') }}Review matches <span>{{ composition.direct + composition.para }}</span></button>{% endif %}
+<p class="print-only muted">Generated by Plagiarism Checker v{{ app_version }} · Report #{{ r.report_id }}</p>
+{% endblock %}

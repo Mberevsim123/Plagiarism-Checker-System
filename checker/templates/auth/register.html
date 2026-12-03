@@ -1,0 +1,22 @@
+{% extends 'auth/_layout.html' %}
+{% from '_macros.html' import icon, csrf, flashes with context %}
+{% block title %}Create account{% endblock %}
+{% block card %}
+<h2>Create your account</h2>
+<p class="lead">Students can start checking work immediately. Lecturer accounts are activated by an administrator.</p>
+<form method="post">
+  {{ csrf() }}
+  <div class="field"><label for="full_name">Full name</label><input id="full_name" type="text" name="full_name" value="{{ form.get('full_name', '') }}" autocomplete="name" maxlength="120" required></div>
+  <div class="form-row">
+    <div class="field"><label for="username">Username</label><input id="username" type="text" name="username" value="{{ form.get('username', '') }}" autocomplete="username" pattern="[A-Za-z0-9_.\-]{3,30}" title="3–30 letters, numbers, dot, dash or underscore" required></div>
+    <div class="field"><label for="role">I am a</label><select id="role" name="role"><option{{ ' selected' if form.get('role') != 'Lecturer' }}>Student</option><option{{ ' selected' if form.get('role') == 'Lecturer' }}>Lecturer</option></select></div>
+  </div>
+  <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" required></div>
+  <div class="field"><label for="password">Password</label>
+    <div class="pw-wrap"><input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required><button type="button" data-pw-toggle aria-label="Show password">{{ icon('eye', 'sm') }}</button></div>
+    <div class="help">At least 8 characters, including a letter and a number.</div></div>
+  <div class="field"><label for="password2">Confirm password</label><input id="password2" type="password" name="password2" autocomplete="new-password" minlength="8" required></div>
+  <button type="submit" class="btn btn-block">Create account</button>
+</form>
+<p class="auth-alt">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

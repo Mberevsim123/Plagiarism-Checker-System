@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, verdict_badge, post_button with context %}
+{% block title %}{{ d.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ d.title }}</h1>
+  <p>{% if d.is_repository %}<span class="badge badge-info">{{ icon('db') }}Repository source</span>{% else %}<span class="badge badge-plain">Submission</span>{% endif %}
+    &nbsp;{{ d.file_name }} · {{ d.word_count|num }} words · added {{ d.uploaded_at|dt }}{% if d.full_name %} by {{ d.full_name }}{% endif %}</p></div>
+  <div class="actions">
+    {% if is_admin() %}
+      {% if d.is_repository %}{{ post_button(url_for('admin.repository'), 'Remove from repository', {'action': 'delete', 'id': d.document_id}, 'btn-danger-ghost', 'trash', 'Remove this source from the repository? Existing reports keep their results.') }}
+      {% else %}{{ post_button(url_for('admin.repository', tab='submissions'), 'Add to repository', {'action': 'promote', 'id': d.document_id}, 'btn-secondary', 'db') }}{% endif %}
+    {% endif %}
+    <a class="btn btn-secondary" href="{{ url_for('admin.repository') if is_admin() else url_for('main.dashboard') }}" data-back>{{ icon('arrow-left', 'sm') }}Back</a>
+  </div>
+</div>
+<div class="grid grid-main">
+  <div class="card"><div class="card-head"><h2>Content</h2>{% if highlight %}<span class="badge badge-warn">{{ icon('alert') }}Matched passage highlighted</span>{% endif %}</div>
+    <div class="doc-text">
+    {% for p in paragraphs %}
+      {% if highlight and highlight in p %}{% set parts = p.split(highlight, 1) %}<p>{{ parts[0] }}<mark class="hl">{{ highlight }}</mark>{{ parts[1] }}</p>
+      {% else %}<p>{{ p }}</p>{% endif %}
+    {% endfor %}
+    </div></div>
+  <div class="card"><div class="card-head"><h2>Reports</h2></div>
+    {% if reports %}
+    <ul class="list">{% for r in reports %}
+      <li><div class="body"><a href="{{ url_for('main.report', rid=r.report_id) }}"><b>Report #{{ r.report_id }}</b></a><div class="meta">{{ r.created_at|dt }} · {{ r.overall_score|pct }} similarity</div></div>{{ verdict_badge(r.verdict) }}</li>
+    {% endfor %}</ul>
+    {% else %}<div class="card-body muted">{{ 'Repository sources are compared against new submissions; they have no reports of their own.' if d.is_repository else 'No reports for this document.' }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

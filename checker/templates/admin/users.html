@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, post_button, pagination, empty, initials with context %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>User management</h1><p>Create accounts, approve lecturers, change roles and reset passwords.</p></div></div>
+<details class="card"{% if request.args.get('new') %} open{% endif %}>
+  <summary class="card-head"><div><h2>Create account</h2><p>Add a student, lecturer or administrator. The account is active immediately.</p></div><span class="btn btn-secondary btn-sm">{{ icon('plus', 'sm') }}New user</span></summary>
+  <form method="post">{{ csrf() }}<input type="hidden" name="action" value="create">
+        <div class="card-body"><div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="field"><label for="c-name">Full name</label><input id="c-name" type="text" name="full_name" required maxlength="120"></div>
+      <div class="field"><label for="c-user">Username</label><input id="c-user" type="text" name="username" required pattern="[A-Za-z0-9_.\-]{3,30}"></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" name="email"></div>
+      <div class="field"><label for="c-role">Role</label><select id="c-role" name="role">{% for r in ['Student', 'Lecturer', 'Administrator'] %}<option>{{ r }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="c-pw">Initial password</label><input id="c-pw" type="text" name="password" required minlength="8" autocomplete="off"><div class="help">8+ characters with a letter and a number. Ask the user to change it after signing in.</div></div>
+    </div></div>
+    <div class="card-foot"><span></span><button class="btn" type="submit">{{ icon('plus', 'sm') }}Create account</button></div>
+  </form>
+</details>
+<div class="card">
+    <form class="toolbar" method="get" role="search">
+      <div class="input-icon">{{ icon('search', 'sm') }}<input type="search" name="q" value="{{ q }}" placeholder="Search name, username or email…" aria-label="Search users"></div>
+      <select name="role" data-autosubmit aria-label="Filter by role"><option value="">All roles</option>{% for r in roles.values() %}<option{{ ' selected' if r == role }}>{{ r }}</option>{% endfor %}</select>
+      <select name="status" data-autosubmit aria-label="Filter by status"><option value="">Any status</option><option value="active"{{ ' selected' if status == 'active' }}>Active</option><option value="inactive"{{ ' selected' if status == 'inactive' }}>Inactive / pending</option></select>
+      {% if q or role or status %}<a class="btn btn-ghost" href="{{ url_for('admin.users') }}">Clear</a>{% endif %}
+    </form>
+    {% if page.items %}
+    <div class="table-wrap"><table class="table table-cards">
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Reports</th><th>Last sign-in</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+      {% for u in page.items %}
+        {% set me = u.user_id == current_user.user_id %}
+        <tr>
+          <td class="user-cell"><div style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:32px;height:32px;font-size:12px">{{ initials(u.full_name) }}</span>
+            <div class="title-cell" style="font-weight:600">{{ u.full_name }}{% if me %} <span class="badge badge-plain">You</span>{% endif %}<small>{{ u.username }}{% if u.email %} · {{ u.email }}{% endif %}</small></div></div></td>
+          <td data-label="Role">{% if me %}{{ u.role_name }}{% else %}
+            <form method="post" class="inline">{{ csrf() }}<input type="hidden" name="action" value="role"><input type="hidden" name="id" value="{{ u.user_id }}">
+            <select name="role" data-autosubmit aria-label="Role for {{ u.username }}" style="height:32px;min-width:130px">{% for r in roles.values() %}<option{{ ' selected' if r == u.role_name }}>{{ r }}</option>{% endfor %}</select></form>{% endif %}</td>
+          <td data-label="Status">{% if u.is_active %}<span class="badge badge-good">{{ icon('check') }}Active</span>{% elif not u.last_login_at %}<span class="badge badge-warn">{{ icon('clock') }}Pending</span>{% else %}<span class="badge">{{ icon('ban') }}Inactive</span>{% endif %}</td>
+          <td data-label="Reports">{{ u.reports }}</td>
+          <td class="nowrap muted" data-label="Last sign-in">{{ u.last_login_at|dt if u.last_login_at else 'Never' }}</td>
+          <td class="t-actions">{% if not me %}
+            {% if u.is_active %}{{ post_button(url_for('admin.users'), '', {'action': 'deactivate', 'id': u.user_id}, 'btn-ghost btn-sm btn-icon', 'ban', 'Deactivate ' ~ u.username ~ '? They will be signed out and unable to sign in.', 'Deactivate') }}
+            {% else %}{{ post_button(url_for('admin.users'), 'Approve' if not u.last_login_at else 'Activate', {'action': 'activate', 'id': u.user_id}, 'btn-sm', 'check') }}{% endif %}
+            {{ post_button(url_for('admin.users'), '', {'action': 'reset', 'id': u.user_id}, 'btn-ghost btn-sm btn-icon', 'key', 'Generate a new temporary password for ' ~ u.username ~ '?', 'Reset password') }}
+            {{ post_button(url_for('admin.users'), '', {'action': 'delete', 'id': u.user_id}, 'btn-danger-ghost btn-sm btn-icon', 'trash', 'Delete ' ~ u.username ~ ' permanently? Their reports are kept.', 'Delete') }}
+          {% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div>
+      {{ pagination(page, 'users') }}
+    {% else %}{{ empty('users', 'No users found', 'Try a different search or filter.') }}{% endif %}
+</div>
+{% endblock %}

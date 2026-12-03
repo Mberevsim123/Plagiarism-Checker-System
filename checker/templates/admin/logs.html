@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, pagination, empty with context %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Activity log</h1><p>Audit trail of sign-ins, analyses and administrative actions (times in UTC).</p></div></div>
+<div class="card">
+  <form class="toolbar" method="get" role="search">
+    <div class="input-icon">{{ icon('search', 'sm') }}<input type="search" name="q" value="{{ q }}" placeholder="Search action, user or IP…" aria-label="Search log"></div>
+    <button class="btn btn-secondary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-ghost" href="{{ url_for('admin.logs') }}">Clear</a>{% endif %}
+  </form>
+  {% if page.items %}
+  <div class="table-wrap"><table class="table table-cards">
+    <thead><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>IP address</th></tr></thead>
+    <tbody>{% for l in page.items %}
+      <tr><td class="muted hide-card">{{ l.log_id }}</td><td class="nowrap" data-label="Time">{{ l.created_at|dt('%d %b %Y, %H:%M:%S') }}</td>
+      <td data-label="User">{{ l.full_name or '—' }}{% if l.username %}<br><small>{{ l.username }}</small>{% endif %}</td>
+      <td class="title-cell">{% if 'Failed' in l.action %}<span class="badge badge-warn">{{ icon('alert') }}{{ l.action }}</span>{% else %}{{ l.action }}{% endif %}</td>
+      <td class="mono muted" data-label="IP">{{ l.ip_address or '' }}</td></tr>
+    {% endfor %}</tbody></table></div>
+    {{ pagination(page, 'entries') }}
+  {% else %}{{ empty('activity', 'No log entries', 'Nothing matches your search.' if q else 'Activity will be recorded here.') }}{% endif %}
+</div>
+{% endblock %}

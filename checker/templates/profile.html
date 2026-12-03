@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, initials with context %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profile</h1><p>Manage your account details and password.</p></div></div>
+<div class="grid grid-main">
+  <div class="stack">
+    <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="details">
+      <div class="card-head"><div><h2>Account details</h2><p>Your name appears on reports you submit.</p></div></div>
+      <div class="card-body">
+        <div class="field"><label for="full_name">Full name</label><input id="full_name" type="text" name="full_name" value="{{ current_user.full_name }}" maxlength="120" required></div>
+        <div class="form-row">
+          <div class="field"><label>Username</label><input type="text" value="{{ current_user.username }}" disabled><div class="help">Usernames cannot be changed.</div></div>
+          <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ current_user.email or '' }}" required></div>
+        </div>
+      </div>
+      <div class="card-foot"><span></span><button class="btn" type="submit">Save changes</button></div>
+    </form>
+    <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="password">
+      <div class="card-head"><div><h2>Change password</h2><p>At least 8 characters, including a letter and a number.</p></div></div>
+      <div class="card-body">
+        <div class="field"><label for="old">Current password</label><input id="old" type="password" name="old" autocomplete="current-password" required></div>
+        <div class="form-row">
+          <div class="field"><label for="new">New password</label><input id="new" type="password" name="new" autocomplete="new-password" minlength="8" required></div>
+          <div class="field"><label for="new2">Confirm new password</label><input id="new2" type="password" name="new2" autocomplete="new-password" minlength="8" required></div>
+        </div>
+      </div>
+      <div class="card-foot"><span></span><button class="btn" type="submit">{{ icon('key', 'sm') }}Update password</button></div>
+    </form>
+  </div>
+  <div class="card" style="align-self:start">
+    <div class="card-body" style="text-align:center">
+      <span class="avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px">{{ initials(current_user.full_name) }}</span>
+      <h2>{{ current_user.full_name }}</h2>
+      <p class="muted">@{{ current_user.username }}</p>
+      <span class="badge badge-info">{{ icon('shield') }}{{ current_user.role }}</span>
+    </div>
+    <div class="card-body" style="border-top:1px solid var(--border)">
+      <dl class="dl">
+        <dt>Member since</dt><dd>{{ details.created_at|dt('%d %b %Y') }}</dd>
+        <dt>Last sign-in</dt><dd>{{ details.last_login_at|dt }}</dd>
+        <dt>Reports</dt><dd>{{ stats.n|num }}</dd>
+        <dt>Avg. similarity</dt><dd>{{ (stats.avg or 0)|pct if stats.n else '—' }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

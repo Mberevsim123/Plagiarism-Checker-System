@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, post_button, pagination, empty with context %}
+{% block title %}Repository{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Document repository</h1><p>Reference sources that every submission is compared against.</p></div>
+  <div class="actions">{{ post_button(url_for('admin.repository'), 'Rebuild index', {'action': 'rebuild'}, 'btn-secondary', 'refresh') }}</div>
+</div>
+<div class="grid grid-main">
+  <div class="card" style="margin-bottom:0">
+    <nav class="tabs">
+      <a href="{{ url_for('admin.repository') }}" class="{{ 'active' if tab == 'repository' }}">{{ icon('db', 'sm') }}Repository <span class="n">{{ counts.repository }}</span></a>
+      <a href="{{ url_for('admin.repository', tab='submissions') }}" class="{{ 'active' if tab == 'submissions' }}">{{ icon('files', 'sm') }}Submissions <span class="n">{{ counts.submissions }}</span></a>
+    </nav>
+    <form class="toolbar" method="get" role="search">{% if tab == 'submissions' %}<input type="hidden" name="tab" value="submissions">{% endif %}
+      <div class="input-icon">{{ icon('search', 'sm') }}<input type="search" name="q" value="{{ q }}" placeholder="Search title, file or owner…" aria-label="Search documents"></div>
+      <button class="btn btn-secondary" type="submit">Search</button>
+      {% if q %}<a class="btn btn-ghost" href="{{ url_for('admin.repository', tab=tab if tab == 'submissions' else None) }}">Clear</a>{% endif %}
+    </form>
+    {% if page.items %}
+    <div class="table-wrap"><table class="table table-cards">
+      <thead><tr><th>Document</th><th>Words</th><th>{{ 'Added' if tab == 'repository' else 'Submitted' }}</th>{% if tab == 'submissions' %}<th>Reports</th>{% endif %}<th class="right">Actions</th></tr></thead>
+      <tbody>{% for d in page.items %}
+        <tr data-href="{{ url_for('main.document', did=d.document_id) }}">
+          <td class="title-cell"><a href="{{ url_for('main.document', did=d.document_id) }}">{{ d.title }}</a><small>{{ d.file_name }}{% if d.full_name %} · {{ d.full_name }}{% endif %}</small></td>
+          <td data-label="Words">{{ d.word_count|num }}</td>
+          <td class="nowrap muted" data-label="{{ 'Added' if tab == 'repository' else 'Submitted' }}">{{ d.uploaded_at|dt }}</td>
+          {% if tab == 'submissions' %}<td data-label="Reports">{{ d.reports }}</td>{% endif %}
+          <td class="t-actions">
+            <a class="btn btn-ghost btn-sm btn-icon" href="{{ url_for('main.document', did=d.document_id) }}" title="View" aria-label="View">{{ icon('eye', 'sm') }}</a>
+            {% if tab == 'repository' %}
+              {% if d.reports %}{{ post_button(url_for('admin.repository', tab=tab, q=q or None, page=page.page), '', {'action': 'demote', 'id': d.document_id}, 'btn-ghost btn-sm btn-icon', 'arrow-left', 'Move this document back to submissions?', 'Move to submissions') }}{% endif %}
+              {{ post_button(url_for('admin.repository', tab=tab, q=q or None, page=page.page), '', {'action': 'delete', 'id': d.document_id}, 'btn-danger-ghost btn-sm btn-icon', 'trash', 'Remove "' ~ d.title ~ '" from the repository?', 'Remove') }}
+            {% else %}
+              {{ post_button(url_for('admin.repository', tab=tab, q=q or None, page=page.page), 'Add to repository', {'action': 'promote', 'id': d.document_id}, 'btn-secondary btn-sm', 'plus') }}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}</tbody></table></div>
+      {{ pagination(page, 'documents') }}
+    {% elif q %}{{ empty('search', 'No matching documents', 'Try a different search term.') }}
+    {% elif tab == 'repository' %}{{ empty('db', 'The repository is empty', 'Add reference sources using the form. Submissions can only be matched against sources in the repository.') }}
+    {% else %}{{ empty('files', 'No submissions yet', 'Documents checked by users appear here and can be promoted into the repository.') }}{% endif %}
+  </div>
+  <div class="stack">
+    <form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('admin.repository') }}" data-loading>{{ csrf() }}<input type="hidden" name="action" value="add">
+      <div class="card-head"><div><h2>Add source document</h2><p>PDF, DOCX or TXT, or paste text.</p></div></div>
+      <div class="card-body">
+        <div class="field"><label for="title">Title</label><input id="title" type="text" name="title" maxlength="200"></div>
+        <div class="dropzone" data-info="repo-file" data-max-mb="{{ max_upload_mb }}" style="padding:18px">
+          <input type="file" name="file" accept=".pdf,.docx,.txt" aria-label="Choose a file">
+          <b>{{ icon('upload', 'sm') }} Choose or drop a file</b><small>up to {{ max_upload_mb }} MB</small>
+        </div>
+        <div class="dz-file" id="repo-file">{{ icon('file') }}<span class="name"></span><small class="size"></small><button type="button" class="btn btn-ghost btn-sm btn-icon" data-clear-file aria-label="Remove file">{{ icon('x', 'sm') }}</button></div>
+        <div class="divider">or</div>
+        <textarea name="text" style="min-height:110px" placeholder="Paste source text…" aria-label="Source text"></textarea>
+      </div>
+      <div class="card-foot"><span></span><button class="btn" type="submit">{{ icon('plus', 'sm') }}Add to repository</button></div>
+    </form>
+    <div class="card"><div class="card-head"><h2>Index status</h2></div>
+      <div class="card-body"><dl class="dl">
+        <dt>Model</dt><dd>{{ index_status.model }}</dd>
+        <dt>Sentences</dt><dd>{{ index_status.sentences|num }}</dd>
+        <dt>Built</dt><dd>{{ index_status.built_at|dt }} UTC</dd>
+      </dl><p class="muted" style="margin:12px 0 0;font-size:12.5px">The index rebuilds automatically when sources change. Use “Rebuild index” to force a refit.</p></div></div>
+  </div>
+</div>
+{% endblock %}

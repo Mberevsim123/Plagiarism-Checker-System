@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf with context %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>System settings</h1><p>Detection thresholds and access options. Changes apply to analyses run after saving.</p></div></div>
+<form method="post" class="grid grid-main">{{ csrf() }}
+  <div class="card" style="margin-bottom:0">
+    <div class="card-head"><div><h2>Detection thresholds</h2><p>Similarity scores range from 0 (unrelated) to 1 (identical meaning).</p></div></div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="field"><label for="direct_threshold">Direct-match threshold</label><input id="direct_threshold" type="number" step="0.01" min="0.01" max="1" name="direct_threshold" value="{{ s.direct_threshold }}" required><div class="help">Sentence score at or above which a sentence is a direct copy.</div></div>
+        <div class="field"><label for="para_threshold">Paraphrase threshold</label><input id="para_threshold" type="number" step="0.01" min="0.01" max="1" name="para_threshold" value="{{ s.para_threshold }}" required><div class="help">Sentence score at or above which a sentence is a paraphrase. Must be below the direct-match threshold.</div></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="doc_threshold">Plagiarism verdict threshold</label><input id="doc_threshold" type="number" step="0.01" min="0.01" max="1" name="doc_threshold" value="{{ s.doc_threshold }}" required><div class="help">Mean document similarity at or above which the verdict is “Plagiarism suspected”.</div></div>
+        <div class="field"><label for="review_flagged_pct">Review threshold (% sentences flagged)</label><input id="review_flagged_pct" type="number" step="1" min="1" max="100" name="review_flagged_pct" value="{{ s.review_flagged_pct }}" required><div class="help">Below the verdict threshold, “Review recommended” is given for any direct match, or when at least 3 sentences and this share of sentences are flagged.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:0;align-self:start">
+    <div class="card-head"><h2>Options</h2></div>
+    <div class="card-body" style="padding-top:6px">
+      <label class="switch" style="border-top:0"><input type="checkbox" name="compare_submissions" value="1"{{ ' checked' if s.compare_submissions == '1' }}><div><b>Compare against other submissions</b><span>Detect collusion by also matching other users' submitted documents.</span></div></label>
+      <label class="switch"><input type="checkbox" name="allow_registration" value="1"{{ ' checked' if s.allow_registration == '1' }}><div><b>Allow self-registration</b><span>Students can create accounts; lecturer accounts still need approval.</span></div></label>
+    </div>
+    <div class="card-foot"><a class="btn btn-ghost" href="{{ url_for('admin.evaluation') }}">{{ icon('chart', 'sm') }}See evaluation</a><button class="btn" type="submit">Save settings</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest==8.4.2
+      - name: Compile check
+        run: python -m compileall -q checker engine.py config.py app.py evaluate.py
+      - name: Run test suite
+        run: python -m pytest -q
+      - name: Production smoke test (gunicorn + /healthz)
+        env:
+          APP_ENV: production
+          SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
+          ADMIN_USERNAME: ciadmin
+          ADMIN_PASSWORD: ci-Admin-Passw0rd
+          INSTANCE_DIR: ${{ runner.temp }}/instance
+          SESSION_COOKIE_SECURE: 'false'
+          PORT: '8000'
+        run: |
+          gunicorn -c gunicorn.conf.py app:app --daemon --pid gunicorn.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"ok"'
+          curl -fsS http://127.0.0.1:8000/login | grep -q 'Welcome back'
+          curl -fsSI http://127.0.0.1:8000/static/manifest.webmanifest | grep -qi 'manifest+json'
+          kill "$(cat gunicorn.pid)"
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: plagiarism-checker:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run container and check health
+        run: |
+          docker run -d --name app -p 8000:8000 \
+            -e SECRET_KEY=ci-only -e ADMIN_USERNAME=ciadmin -e ADMIN_PASSWORD=ci-Admin-Passw0rd \
+            -e SESSION_COOKIE_SECURE=false plagiarism-checker:ci
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"ok"'
+          docker exec app id -un | grep -q '^app$' || docker exec app sh -c 'ps -o user= -p 1'
+          docker logs app | tail -20

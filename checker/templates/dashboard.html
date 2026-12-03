@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, verdict_badge, score_meter, empty with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-eyebrow">{{ current_user.role }} workspace</span>
+    <h1>Welcome back, {{ current_user.full_name|first_name }}</h1>
+    <p>{{ 'Review flagged submissions and check documents for semantic plagiarism.' if current_user.role == 'Lecturer' else 'Check your work for originality before you submit it — we compare meaning, not just words.' }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="{{ url_for('main.check') }}">{{ icon('scan', 'sm') }}Check a document</a>
+      <a class="btn btn-glass" href="{{ url_for('main.all_reports') if current_user.role == 'Lecturer' else url_for('main.history') }}">{{ icon('files', 'sm') }}{{ 'All submissions' if current_user.role == 'Lecturer' else 'My reports' }}</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orb"><b>{{ (mine.avg or 0)|pct if mine.n else '—' }}</b><span>avg. similarity</span></div>
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><span class="kpi-icon">{{ icon('files') }}</span><div><div class="kpi-label">Documents checked</div><div class="kpi-value">{{ mine.n|num }}</div><div class="kpi-sub">by you</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('percent') }}</span><div><div class="kpi-label">Average similarity</div><div class="kpi-value">{{ (mine.avg or 0)|pct if mine.n else '—' }}</div><div class="kpi-sub">across your reports</div></div></div>
+  <div class="kpi"><span class="kpi-icon crit">{{ icon('alert-octagon') }}</span><div><div class="kpi-label">Flagged reports</div><div class="kpi-value">{{ ((mine.sus or 0) + (mine.rev or 0))|num }}</div><div class="kpi-sub">{{ mine.sus or 0 }} suspected · {{ mine.rev or 0 }} to review</div></div></div>
+  <div class="kpi"><span class="kpi-icon good">{{ icon('db') }}</span><div><div class="kpi-label">Reference sources</div><div class="kpi-value">{{ repo_docs|num }}</div><div class="kpi-sub">in the repository</div></div></div>
+</div>
+
+{% if overview is defined %}
+<div class="grid grid-main" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-head"><div><h2>Submissions needing attention</h2><p>Most recent reports flagged across all users</p></div><a class="btn btn-secondary btn-sm" href="{{ url_for('main.all_reports', verdict='Plagiarism suspected') }}">View all</a></div>
+    {% if flagged %}
+    <div class="table-wrap"><table class="table table-cards"><thead><tr><th>Document</th><th>Similarity</th><th>Verdict</th><th></th></tr></thead><tbody>
+    {% for r in flagged %}
+      <tr data-href="{{ url_for('main.report', rid=r.report_id) }}"><td class="title-cell"><a href="{{ url_for('main.report', rid=r.report_id) }}">{{ r.title }}</a><small>{{ r.full_name or 'Deleted user' }} · {{ r.created_at|dt }}</small></td>
+      <td data-label="Similarity">{{ score_meter(r.overall_score, r.verdict) }}</td><td data-label="Verdict">{{ verdict_badge(r.verdict) }}</td>
+      <td class="t-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('main.report', rid=r.report_id) }}">Open</a></td></tr>
+    {% endfor %}</tbody></table></div>
+    {% else %}{{ empty('check-circle', 'Nothing flagged', 'No submission has been flagged for plagiarism yet.') }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>All submissions</h2></div>
+    <div class="card-body">
+      {% set total = overview.n or 0 %}
+      {% set sus = overview.sus or 0 %}{% set rev = overview.rev or 0 %}{% set ok = total - sus - rev %}
+      <div class="kpi-value">{{ total|num }}</div><div class="kpi-sub" style="margin-bottom:14px">reports generated</div>
+      <div class="stackbar" role="img" aria-label="{{ sus }} suspected, {{ rev }} to review, {{ ok }} likely original">
+        {% if total %}<i class="crit" style="width:{{ sus / total * 100 }}%"></i><i class="warn" style="width:{{ rev / total * 100 }}%"></i><i class="good" style="width:{{ ok / total * 100 }}%"></i>{% endif %}
+      </div>
+      <div class="legend"><span><i class="sw crit"></i>Suspected <b>{{ sus }}</b></span><span><i class="sw warn"></i>Review <b>{{ rev }}</b></span><span><i class="sw good"></i>Original <b>{{ ok }}</b></span></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><div><h2>Your recent reports</h2><p>The five most recent documents you checked</p></div>{% if recent %}<a class="btn btn-secondary btn-sm" href="{{ url_for('main.history') }}">All my reports</a>{% endif %}</div>
+  {% if recent %}
+  <div class="table-wrap"><table class="table table-cards"><thead><tr><th>Document</th><th>Checked</th><th>Similarity</th><th>Flagged</th><th>Verdict</th><th></th></tr></thead><tbody>
+  {% for r in recent %}
+    <tr data-href="{{ url_for('main.report', rid=r.report_id) }}"><td class="title-cell"><a href="{{ url_for('main.report', rid=r.report_id) }}">{{ r.title }}</a><small>{{ r.file_name }}</small></td>
+    <td class="nowrap" data-label="Checked">{{ r.created_at|dt }}</td><td data-label="Similarity">{{ score_meter(r.overall_score, r.verdict) }}</td><td data-label="Flagged">{{ '%.0f'|format(r.flagged_pct) }}%</td>
+    <td data-label="Verdict">{{ verdict_badge(r.verdict) }}</td><td class="t-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('main.report', rid=r.report_id) }}">Open</a></td></tr>
+  {% endfor %}</tbody></table></div>
+  {% else %}
+    {{ empty('scan', 'No reports yet', 'Upload a PDF, Word document or text file — or paste text — to get a sentence-by-sentence similarity report.', url_for('main.check'), 'Check your first document') }}
+  {% endif %}
+</div>
+{% endblock %}

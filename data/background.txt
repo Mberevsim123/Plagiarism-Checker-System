@@ -1,0 +1,324 @@
+I Hereby Declare That This Plagiarism Checker Using Semantic Similarity Analysis, has been written by me and it is a report of my research work.
+It has not been presented in any previous application for the BSc.
+All quotations are indicated and sources of information specifically acknowledged by means of references.
+This Plagiarism Checker Using Semantic Similarity Analysis meets the regulations governing the award of Bachelor of Science (BSc.), Nasarawa State University, Keffi, and is approved for its contribution to knowledge.
+Acknowledge all that matters in this space.
+Ensuring that details of such people are well documented.
+Foremost are those who have provided the adequate guidance to you to make this thesis a reality by their knowledge exchange.
+It should also include your teachers and colleagues at the school.
+These are those who made the journey to attaining the degree a dream come through.
+You should also endeavour to give credit to your office.
+The fact that you are allowed to embark on the postgraduate studies make it a fruitful experience.
+Your story of acknowledgment cannot be complete without some icing on the cake.
+These are your spouse, children and family members.
+The rapid advancement of Information and Communication Technology (ICT) has fundamentally transformed the creation, storage, dissemination, and accessibility of digital information across virtually every sector of society.
+In education, the widespread availability of the internet, cloud computing, digital libraries, online journals, and open educational resources has significantly improved teaching, learning, and research activities.
+Students and researchers now have unrestricted access to millions of scholarly articles, books, conference proceedings, and technical reports through various online repositories.
+While these technological developments have enhanced academic productivity and knowledge sharing, they have also increased the ease with which academic materials can be copied, modified, and redistributed without appropriate acknowledgement, thereby contributing to the growing problem of plagiarism in educational institutions worldwide (UNESCO, 2023; OECD, 2022; Kumar et al., 2023).
+Plagiarism has become one of the most significant ethical concerns in modern education because it undermines academic integrity, intellectual honesty, and the credibility of scholarly research.
+It refers to the act of presenting another person's words, ideas, data, computer programs, images, or research findings as one's own without proper citation or authorization.
+Plagiarism may occur intentionally through direct copying or contract cheating, or unintentionally due to poor citation practices, inadequate research skills, or limited understanding of referencing standards.
+Regardless of its form, plagiarism diminishes originality, discourages innovation, and negatively affects the quality of academic output.
+As institutions continue to embrace digital learning environments, the volume of electronically submitted assignments, project reports, dissertations, and journal manuscripts requiring originality verification has increased substantially, making plagiarism detection an essential component of academic quality assurance (Curtis & Clare, 2021; Eaton, 2021; Foltýnek et al., 2020).
+Educational institutions traditionally rely on manual assessment and conventional plagiarism detection software to identify copied academic content.
+Manual evaluation requires lecturers, supervisors, and reviewers to compare submitted documents against multiple reference materials, a process that is time-consuming, labour-intensive, and highly dependent on human judgement.
+To improve efficiency, many institutions have adopted automated plagiarism detection systems that compare submitted documents against online databases and previously submitted works using lexical or syntactic matching techniques.
+These systems primarily identify identical or nearly identical sequences of words by employing string matching, fingerprinting, token comparison, or n-gram analysis.
+Although these methods perform effectively when detecting direct copy-and-paste plagiarism, they are considerably less effective in identifying paraphrased content, synonym substitution, sentence restructuring, translated plagiarism, idea plagiarism, and other sophisticated forms of academic dishonesty that preserve meaning while altering textual appearance (Potthast et al., 2021; Alzahrani et al., 2022; Maurer et al., 2021).
+The rapid digitization of educational resources and the widespread availability of internet-based information have significantly increased access to academic materials for learning and research.
+While these developments have enhanced knowledge acquisition and collaboration, they have also made it easier for students and researchers to copy, modify, and reuse existing academic content without proper attribution.
+Consequently, plagiarism has become one of the most persistent challenges facing higher educational institutions, affecting the credibility of academic qualifications, diminishing research quality, and undermining the principles of academic integrity and intellectual honesty (UNESCO, 2023; Eaton, 2021; Kumar et al., 2023).
+Most educational institutions currently rely on conventional plagiarism detection tools that primarily compare documents using exact text matching, fingerprinting, n-gram analysis, or lexical similarity techniques.
+Although these approaches are effective in identifying direct copy-and-paste plagiarism, they perform poorly when documents have been paraphrased through synonym substitution, sentence restructuring, grammatical modification, or contextual rewriting.
+As a result, documents that communicate the same ideas while using different vocabulary and sentence structures often receive low similarity scores despite containing significant intellectual overlap.
+This limitation reduces the reliability of existing plagiarism detection systems and creates opportunities for sophisticated forms of academic dishonesty to remain undetected (Potthast et al., 2021; Alzahrani et al., 2022; Maurer et al., 2021).
+The emergence of artificial intelligence-based writing assistants and automated paraphrasing tools has further complicated plagiarism detection.
+These technologies enable users to generate or rewrite academic content that appears original from a lexical perspective while preserving the semantic meaning of the source material.
+Consequently, educators and researchers increasingly encounter submissions that exhibit conceptual similarity without obvious textual resemblance, making manual evaluation more difficult and reducing the effectiveness of traditional detection methods.
+The growing adoption of generative artificial intelligence has therefore introduced new challenges for maintaining originality and enforcing academic integrity within educational institutions (Kasneci et al., 2023; Cotton et al., 2024; OpenAI, 2023).
+The proposed plagiarism checker will be beneficial to students by providing an intelligent platform through which they can evaluate the originality of assignments, seminar papers, project reports, dissertations, and other academic documents before submission.
+The system will enable students to upload documents, receive detailed similarity reports, identify portions of text that exhibit semantic similarity with existing documents, and revise their work accordingly.
+This will encourage proper citation practices, enhance academic writing skills, promote independent research, and reduce the likelihood of unintentional plagiarism (UNESCO, 2023; Eaton, 2021).
+Lecturers, supervisors, and academic examiners will benefit from the proposed system through improved efficiency in assessing the originality of academic submissions.
+Rather than relying solely on manual review or conventional text-matching software, the system will employ semantic similarity analysis to detect both direct and disguised forms of plagiarism.
+This capability will reduce the time required for document evaluation, improve the consistency of plagiarism assessment, and support fair academic judgement.
+The automated similarity reports generated by the system will also assist lecturers in making informed decisions regarding the authenticity of students' academic work (Potthast et al., 2021; Alzahrani et al., 2022).
+The study will also be beneficial to educational institutions by strengthening institutional policies on academic integrity and quality assurance.
+The availability of an intelligent plagiarism detection platform will improve the management of assignments, research projects, dissertations, and institutional repositories while promoting transparency in academic assessment.
+The centralized database maintained by the system will facilitate document storage, plagiarism analysis, report generation, and historical record management, thereby reducing administrative workload and improving operational efficiency within academic departments (Foltýnek et al., 2020; OECD, 2022).
+This study focuses on the design, development, implementation, and evaluation of a Plagiarism Checker Using Semantic Similarity Analysis.
+The proposed system is designed to automate the process of plagiarism detection by analysing the semantic relationships between academic documents rather than relying solely on conventional text-matching techniques.
+The system will allow users to upload academic documents in supported formats, preprocess textual content using Natural Language Processing techniques, generate semantic representations of documents, compute similarity scores, and produce detailed plagiarism reports highlighting semantically similar sections.
+The proposed system will be implemented as a web-based application to ensure accessibility through computers, tablets, and other internet-enabled devices.
+The system will provide separate interfaces for users and administrators.
+Users will be able to register, authenticate, upload documents, initiate plagiarism analysis, view similarity reports, and manage previous submissions.
+Administrators will oversee user management, document repositories, plagiarism records, similarity thresholds, report generation, and overall system administration.
+The system will maintain a centralized database containing user information, uploaded documents, semantic embeddings, plagiarism analysis results, similarity scores, and historical reports to improve document management and facilitate future comparisons.
+Academic integrity has become one of the most important principles guiding teaching, learning, and research in educational institutions across the world.
+As digital technologies continue to transform the way academic information is created, accessed, and disseminated, the volume of electronic documents submitted for assessment has increased significantly.
+Consequently, educational institutions increasingly depend on intelligent information systems to ensure the originality of academic work and uphold ethical research standards.
+The development of a Plagiarism Checker Using Semantic Similarity Analysis draws upon several interrelated concepts in Artificial Intelligence, Natural Language Processing, Information Retrieval, Machine Learning, and Software Engineering.
+Understanding these concepts provides the necessary foundation for designing an intelligent plagiarism detection system capable of identifying semantic similarities between documents rather than relying solely on exact textual correspondence.
+Plagiarism is widely regarded as one of the most serious forms of academic misconduct because it violates the ethical principles of originality, honesty, and intellectual responsibility.
+It occurs when an individual presents another person's words, ideas, research findings, computer programs, artistic works, or other intellectual property as his or her own without providing appropriate acknowledgement through citation or referencing.
+Although plagiarism has existed for centuries, the rapid growth of digital technologies and internet-based information resources has made it considerably easier to copy, modify, and redistribute academic materials, thereby increasing its prevalence within educational and research institutions (Eaton, 2021; UNESCO, 2023).
+Academic institutions consider plagiarism a violation of academic integrity because it undermines the credibility of educational qualifications and diminishes the quality of scholarly research.
+Students who engage in plagiarism fail to demonstrate independent critical thinking and original knowledge creation, while researchers who plagiarize compromise the reliability and trustworthiness of scientific publications.
+Beyond educational institutions, plagiarism also affects publishers, government agencies, software developers, and professional organizations by reducing confidence in intellectual property and encouraging unethical academic behaviour.
+Consequently, universities have established strict policies requiring students and researchers to acknowledge all sources used in producing academic documents (Foltýnek et al., 2020; Curtis & Clare, 2021).
+Plagiarism exists in several forms depending on the manner in which intellectual content is copied or misrepresented.
+Understanding these different forms is essential for designing plagiarism detection systems capable of identifying various patterns of academic dishonesty.
+While conventional plagiarism detection software performs effectively in detecting direct copying, more sophisticated forms require advanced semantic analysis techniques capable of understanding contextual meaning rather than exact textual correspondence (Potthast et al., 2021; Alzahrani et al., 2022).
+One of the most common forms is direct plagiarism, which involves copying sentences, paragraphs, or entire documents word-for-word without quotation marks or appropriate citation.
+This form is relatively easy to detect because the copied content exhibits high lexical similarity with the original source.
+Most commercial plagiarism detection systems rely primarily on exact string matching and fingerprinting algorithms to identify this type of plagiarism efficiently (Maurer et al., 2021).
+Another important category is paraphrasing plagiarism, sometimes referred to as disguised plagiarism.
+In this form, individuals rewrite existing content by replacing words with synonyms, altering sentence structures, changing grammatical constructions, or rearranging paragraphs while preserving the original meaning.
+Because the textual appearance differs substantially from the original document, conventional lexical matching algorithms often fail to detect such plagiarism despite the high conceptual similarity between documents.
+This challenge has motivated increasing research into semantic similarity analysis and deep learning-based plagiarism detection techniques (Reimers & Gurevych, 2019; Gao et al., 2022).
+Plagiarism detection systems are software applications designed to evaluate the originality of textual documents by comparing submitted content against one or more reference sources.
+These systems assist educational institutions, publishers, researchers, and professional organizations in identifying copied or improperly referenced materials before publication or academic assessment.
+Their primary objective is to promote academic integrity by discouraging plagiarism and encouraging responsible scholarly writing (Potthast et al., 2021; Eaton, 2021).
+Conventional plagiarism detection systems operate by comparing textual patterns between submitted documents and documents stored within institutional repositories, digital libraries, online databases, or internet resources.
+Most systems utilize techniques such as exact string matching, n-gram analysis, fingerprinting, token matching, edit distance algorithms, and vector space representations to calculate similarity scores.
+Documents exhibiting similarity scores above predefined thresholds are flagged for further manual review by lecturers or reviewers.
+While these techniques effectively detect direct textual copying, they exhibit limited capability in identifying paraphrased or semantically equivalent documents (Maurer et al., 2021; Alzahrani et al., 2022).
+Semantic similarity analysis is a Natural Language Processing (NLP) technique used to determine the extent to which two words, sentences, paragraphs, or documents convey the same meaning regardless of differences in their lexical composition.
+Unlike traditional text comparison methods that rely primarily on exact word matching, semantic similarity focuses on the contextual relationships between textual elements.
+Consequently, two documents may be considered highly similar even when they contain different vocabularies, sentence structures, or writing styles, provided they communicate the same underlying ideas.
+This capability has made semantic similarity analysis one of the most important techniques in intelligent plagiarism detection, information retrieval, question answering systems, document clustering, recommender systems, and machine translation (Reimers & Gurevych, 2019; Jurafsky & Martin, 2023).
+The concept of semantic similarity is based on the principle that words and sentences derive meaning from their contexts rather than existing independently.
+Traditional lexical comparison techniques evaluate textual similarity by counting identical words or character sequences, making them effective only when documents contain substantial textual overlap.
+However, modern plagiarism frequently involves paraphrasing through synonym substitution, sentence restructuring, grammatical modification, and contextual rewriting, all of which preserve meaning while reducing lexical similarity.
+The review of previous empirical studies reveals several challenges associated with existing plagiarism detection systems.
+One of the most frequently reported limitations is the heavy dependence on lexical comparison techniques such as exact string matching, fingerprinting, and n-gram analysis.
+While these approaches effectively detect direct copying, they perform poorly when documents have been paraphrased using synonym substitution, sentence restructuring, grammatical modification, or contextual rewriting.
+Consequently, sophisticated forms of plagiarism often remain undetected because traditional systems analyse textual similarity rather than semantic meaning (Potthast et al., 2021; Alzahrani et al., 2022).
+Another significant problem identified in previous studies is the increasing use of Artificial Intelligence-powered writing assistants and automated paraphrasing tools.
+These technologies enable users to generate or rewrite academic content that appears original from a lexical perspective while preserving the conceptual meaning of existing documents.
+Conventional plagiarism detection software frequently produces low similarity scores for such documents despite their substantial intellectual overlap, thereby reducing the reliability of originality assessment in educational institutions (Kasneci et al., 2023; Cotton et al., 2024).
+Researchers have also reported limitations relating to computational efficiency and scalability.
+Many semantic similarity algorithms require substantial computational resources, particularly when comparing large document repositories containing thousands of academic submissions.
+High-dimensional vector representations, transformer-based language models, and deep neural networks often increase processing time and memory consumption, making real-time plagiarism detection computationally expensive for institutions with limited technological infrastructure (Li et al., 2024; Gao et al., 2022).
+Another challenge concerns multilingual and cross-language plagiarism detection.
+Most existing plagiarism detection systems have been developed primarily for English-language documents and exhibit reduced performance when analysing documents written in multiple languages or translated from one language into another.
+Consequently, institutions operating multilingual academic environments may experience difficulties in identifying translated plagiarism and cross-language semantic similarities (Foltýnek et al., 2020; Rahman et al., 2024).
+Researchers and software developers have proposed numerous technological solutions to improve plagiarism detection and promote academic integrity within educational and research institutions.
+One of the earliest and most widely adopted approaches is the development of web-based plagiarism detection systems that compare submitted documents against institutional repositories, online databases, and internet resources.
+These systems automate the originality verification process by identifying textual similarities between submitted documents and previously published materials.
+Their adoption has significantly reduced the time required for manual document evaluation while improving consistency in plagiarism assessment (Potthast et al., 2021; Eaton, 2021).
+Another widely implemented solution involves the application of lexical similarity techniques such as string matching, fingerprinting, token-based comparison, edit distance algorithms, and n-gram analysis.
+These techniques compare textual patterns within documents and calculate similarity scores based on identical or nearly identical sequences of words.
+Commercial plagiarism detection platforms have successfully employed these approaches to identify direct copy-and-paste plagiarism in assignments, dissertations, and research publications.
+Although these techniques have improved plagiarism detection efficiency, they remain largely dependent on exact textual correspondence and therefore exhibit limited capability in identifying semantically equivalent documents (Maurer et al., 2021; Alzahrani et al., 2022).
+Recent advances in Artificial Intelligence and Natural Language Processing have introduced more sophisticated plagiarism detection solutions based on semantic similarity analysis.
+Rather than comparing documents solely on lexical similarity, these systems employ contextual language models capable of understanding the semantic relationships between words, sentences, and documents.
+Transformer-based models such as BERT, RoBERTa, and Sentence-BERT generate contextual embeddings that preserve the conceptual meaning of textual information.
+Similarity between documents is subsequently computed using vector similarity measures such as cosine similarity, enabling intelligent systems to detect paraphrased, restructured, and semantically equivalent content with significantly greater accuracy than conventional text-matching techniques (Devlin et al., 2019; Reimers & Gurevych, 2019; Li et al., 2024).
+Despite the considerable progress achieved in plagiarism detection research, several important limitations remain unresolved.
+One major limitation is that many existing plagiarism detection systems continue to depend primarily on lexical similarity techniques rather than semantic understanding.
+As a result, documents containing extensive paraphrasing, synonym substitution, sentence restructuring, and contextual rewriting frequently evade detection because they exhibit relatively low textual similarity despite conveying nearly identical meanings.
+This limitation significantly reduces the effectiveness of conventional plagiarism detection software in contemporary academic environments (Potthast et al., 2021; Alzahrani et al., 2022).
+Another important limitation concerns the increasing use of Artificial Intelligence-generated content.
+Modern generative AI systems can produce grammatically correct and contextually coherent academic documents that demonstrate originality at the lexical level while drawing heavily upon existing knowledge and conceptual structures.
+Most existing plagiarism detection systems were developed before the widespread adoption of generative AI technologies and therefore possess limited capability for identifying AI-assisted paraphrasing and semantically generated academic content.
+Consequently, educational institutions face growing challenges in distinguishing genuinely original work from intelligently rewritten documents (Kasneci et al., 2023; Cotton et al., 2024).
+Computational complexity also remains a significant concern.
+Transformer-based semantic similarity models require substantial computational resources, including high-performance processors, graphics processing units (GPUs), and large memory capacity.
+Processing thousands of academic documents using deep learning models may increase response time and infrastructure costs, particularly in institutions with limited technological resources.
+Achieving an appropriate balance between semantic accuracy and computational efficiency therefore remains an active area of research within intelligent plagiarism detection (Li et al., 2024; Gao et al., 2022).
+A theoretical framework provides the conceptual foundation upon which a research study is developed.
+It identifies the theories that explain the principles, assumptions, and relationships underlying the design, implementation, and evaluation of the proposed system.
+In information systems research, theoretical frameworks provide a logical basis for understanding how technological solutions address identified problems while guiding system development and interpretation of research findings.
+Since this study focuses on the Design and Implementation of a Plagiarism Checker Using Semantic Similarity Analysis, it adopts Distributional Semantics Theory as its theoretical foundation.
+Distributional Semantics Theory is one of the most influential theories in Natural Language Processing and Computational Linguistics because it explains how the meanings of words and documents can be inferred from the contexts in which they occur.
+Unlike traditional text comparison techniques that rely on exact word matching, the theory proposes that linguistic units exhibiting similar contextual usage possess similar semantic meanings.
+This principle forms the basis of modern semantic similarity analysis and has been extensively applied in information retrieval, document clustering, machine translation, recommender systems, text summarization, question answering, and plagiarism detection.
+By representing words and documents as numerical vectors within a semantic space, intelligent systems can compare conceptual meanings rather than relying solely on lexical similarity (Harris, 1954; Turney & Pantel, 2010; Jurafsky & Martin, 2023).
+The emergence of Artificial Intelligence and deep learning has significantly expanded the practical application of Distributional Semantics Theory.
+Modern language models such as Word2Vec, GloVe, BERT, RoBERTa, and Sentence-BERT generate contextual embeddings based on distributional semantics, enabling computers to understand linguistic relationships with remarkable accuracy.
+These models learn semantic representations from massive text corpora by analysing contextual patterns among words and sentences.
+Consequently, they have become fundamental components of intelligent document analysis systems capable of identifying semantically equivalent documents despite differences in vocabulary, sentence structure, or writing style (Mikolov et al., 2013; Devlin et al., 2019; Reimers & Gurevych, 2019).
+The literature reviewed indicates that considerable progress has been made in the development of plagiarism detection systems through the application of Natural Language Processing, Artificial Intelligence, Machine Learning, and semantic similarity analysis.
+Previous studies have demonstrated that transformer-based language models such as BERT and Sentence-BERT significantly improve the detection of semantic similarities between textual documents when compared with conventional lexical comparison techniques.
+Likewise, advances in deep learning have enhanced document representation through contextual embeddings, enabling intelligent systems to recognize paraphrased and semantically equivalent content with greater accuracy than traditional plagiarism detection methods.
+These developments have contributed substantially to improving academic integrity and originality assessment within educational institutions.
+Despite these achievements, several important research gaps remain.
+Many existing plagiarism detection systems continue to rely predominantly on lexical similarity techniques such as string matching, fingerprinting, and n-gram analysis, making them ineffective in identifying sophisticated plagiarism involving paraphrasing, synonym substitution, sentence restructuring, and contextual rewriting.
+Furthermore, numerous commercial plagiarism detection platforms operate as proprietary subscription-based services, limiting accessibility, transparency, and customization for educational institutions, particularly in developing countries.
+This study adopted the Design Science Research (DSR) methodology as the primary research design.
+Design Science Research is widely recognized within the fields of Information Systems, Artificial Intelligence, Software Engineering, Natural Language Processing, Data Science, and Computer Science because it emphasizes the systematic design, development, implementation, and evaluation of innovative technological artefacts capable of solving practical real-world problems.
+Unlike conventional research methodologies that primarily focus on explaining existing phenomena or testing hypotheses, Design Science Research is solution-oriented and seeks to create functional software systems that address identified challenges through the application of scientific knowledge, engineering principles, and emerging computing technologies (Peffers et al., 2022).
+The increasing availability of digital academic resources, online repositories, electronic publications, and artificial intelligence-powered writing tools has significantly increased the complexity of detecting plagiarism within higher educational institutions.
+Conventional plagiarism detection systems rely predominantly on lexical comparison techniques such as exact string matching, fingerprinting, token matching, and n-gram analysis.
+Although these approaches perform satisfactorily in identifying direct copy-and-paste plagiarism, they often fail to detect sophisticated forms of academic dishonesty involving paraphrasing, synonym substitution, sentence restructuring, contextual rewriting, and AI-assisted content generation.
+Consequently, educational institutions continue to experience difficulties in maintaining academic integrity and ensuring the originality of students' academic submissions (Kasneci et al., 2023; Cotton et al., 2024).
+The rapid advancement of Artificial Intelligence, Machine Learning, and Natural Language Processing has introduced semantic similarity analysis as a more intelligent approach to plagiarism detection.
+Semantic similarity techniques enable computers to compare the contextual meaning of documents rather than relying exclusively on identical textual patterns The successful development of a Plagiarism Checker Using Semantic Similarity Analysis requires the integration of Software Engineering, Artificial Intelligence, Natural Language Processing, Machine Learning, Database Management Systems, Information Retrieval, and Web Application Development.
+Consequently, this study adopted the Pragmatism Research Philosophy because it emphasizes the development of practical and effective solutions to real-world problems through the application of appropriate research methods, technological innovations, and engineering principles.
+Pragmatism recognizes that complex software engineering problems cannot be adequately addressed through a single theoretical perspective; rather, effective solutions emerge through the integration of theoretical knowledge with practical implementation and empirical evaluation (Creswell & Creswell, 2023).
+The philosophy is particularly appropriate for this study because the research extends beyond theoretical discussions of plagiarism detection to the actual design, implementation, and evaluation of a functional web-based plagiarism detection system capable of analysing semantic similarities between academic documents.
+The objective of the study is not merely to investigate plagiarism as an academic phenomenon but to develop an intelligent software solution that assists educational institutions in detecting plagiarism more accurately than conventional text-matching systems.
+The proposed Plagiarism Checker Using Semantic Similarity Analysis is designed as a web-based, intelligent, database-driven application that automatically analyses academic documents to determine their originality by measuring semantic similarity rather than relying solely on exact textual matching.
+The system enables students, lecturers, researchers, and administrators to upload academic documents, process textual content using Natural Language Processing techniques, generate semantic document embeddings, compute similarity scores, and produce comprehensive plagiarism reports.
+Unlike conventional plagiarism detection systems that depend primarily on lexical comparison algorithms, the proposed system integrates transformer-based language models, semantic similarity analysis, document preprocessing, and cosine similarity computation to identify both direct plagiarism and sophisticated forms of paraphrased plagiarism.
+The proposed system provides a centralized platform where uploaded documents are securely stored within a relational database and automatically processed through a semantic analysis engine.
+Before similarity computation begins, each uploaded document undergoes several Natural Language Processing operations including text extraction, tokenization, stop-word removal, punctuation removal, text normalization, and lemmatization.
+These preprocessing activities eliminate irrelevant textual variations while preserving the semantic content required for accurate similarity analysis.
+The cleaned textual information is subsequently transformed into contextual embeddings using a transformer-based language model such as Sentence-BERT, enabling the system to represent the conceptual meaning of documents numerically.
+Once semantic embeddings have been generated, the similarity analysis module compares the uploaded document with documents stored in the institutional repository.
+The comparison is performed using cosine similarity, which measures the degree of semantic closeness between document vectors.
+Documents exhibiting similarity scores above predefined thresholds are flagged as potential plagiarism cases.
+The system generates a comprehensive similarity report containing the overall similarity percentage, semantically similar document sources, highlighted matching sections, confidence scores, and recommendations for further review by lecturers or administrators.
+This intelligent approach significantly improves plagiarism detection accuracy by identifying conceptual similarities even when substantial paraphrasing has occurred.
+The Presentation Layer provides the graphical user interface through which users interact with the application.
+The interface consists of the Home Page, User Registration Page, Login Page, Dashboard, Document Upload Page, Plagiarism Analysis Page, Similarity Report Page, User Management Page, Repository Management Page, Profile Management Page, and System Settings Page.
+The interface is designed to be responsive, intuitive, and compatible with desktop computers, laptops, tablets, and smartphones using standard web browsers.
+The Application Layer contains the business logic responsible for processing all application requests.
+It consists of the User Authentication Module, Document Management Module, Natural Language Processing Module, Semantic Embedding Module, Semantic Similarity Analysis Module, Plagiarism Detection Module, Report Generation Module, Notification Module, User Management Module, Session Management Module, and Audit Log Module.
+This layer coordinates communication between the user interface and the database while executing all plagiarism detection operations.
+It authenticates users, processes uploaded documents, performs semantic similarity computations, generates similarity reports, manages user sessions, and enforces system security policies.
+The Database Layer provides centralized storage for all application data.
+It maintains user accounts, uploaded academic documents, extracted document text, semantic embeddings, plagiarism reports, similarity scores, user roles, system configurations, activity logs, and repository information.
+The centralized database ensures data consistency, integrity, security, efficient retrieval, and reliable long-term storage of academic documents while supporting continuous plagiarism analysis.
+The integration of Artificial Intelligence techniques with relational database management enhances the system's scalability, maintainability, reliability, and overall performance.
+The existing approach to plagiarism detection in many higher educational institutions remains largely dependent on conventional plagiarism detection software and manual review by academic staff.
+Students typically submit assignments, seminar papers, project reports, dissertations, and research publications electronically through institutional learning management systems or directly to lecturers.
+The originality of these submissions is subsequently evaluated using commercial plagiarism detection platforms or through manual comparison with existing academic materials.
+Although these methods provide some level of plagiarism detection, they remain inadequate for identifying increasingly sophisticated forms of academic dishonesty.
+Most conventional plagiarism detection systems primarily employ lexical comparison techniques such as exact string matching, fingerprinting, token comparison, edit distance computation, and n-gram analysis.
+These methods compare textual sequences between submitted documents and documents stored within institutional repositories or internet databases.
+When substantial textual overlap exists, similarity percentages are generated and matching sections are highlighted for review.
+While these systems effectively identify direct copy-and-paste plagiarism, they perform poorly when documents have undergone paraphrasing, synonym substitution, grammatical modification, sentence restructuring, or contextual rewriting.
+The increasing availability of Artificial Intelligence writing assistants and automated paraphrasing tools has further reduced the effectiveness of conventional plagiarism detection methods.
+Modern AI-powered writing applications can rewrite academic content while preserving its conceptual meaning and simultaneously reducing lexical similarity.
+Consequently, documents generated or modified using these technologies frequently receive relatively low similarity scores despite exhibiting substantial semantic overlap with original source materials.
+This situation creates significant challenges for lecturers attempting to evaluate academic originality fairly and accurately.
+Despite the widespread adoption of digital plagiarism detection systems within educational institutions, several challenges continue to limit their effectiveness in ensuring academic integrity.
+One of the most significant challenges is the heavy dependence on lexical comparison techniques.
+Most existing plagiarism detection systems evaluate similarity by comparing identical words, phrases, and sentence structures between documents.
+Although this approach is effective in detecting direct copy-and-paste plagiarism, it performs poorly when documents have been paraphrased through synonym substitution, sentence restructuring, grammatical modification, or contextual rewriting.
+Consequently, many sophisticated plagiarism cases remain undetected because the systems lack the ability to understand semantic meaning.
+Another important challenge is the rapid advancement of Artificial Intelligence writing technologies.
+Modern AI-powered writing assistants and paraphrasing applications can generate high-quality academic content that differs substantially from the original document in terms of vocabulary and sentence structure while preserving the underlying meaning.
+Conventional plagiarism detection systems frequently classify such documents as original because they exhibit low textual similarity, thereby reducing the reliability of originality assessment and increasing opportunities for academic dishonesty.
+The existing systems also experience difficulties in accurately distinguishing legitimate similarities from actual plagiarism.
+Academic documents often contain standardized technical terminologies, properly cited quotations, universally accepted definitions, formulas, references, and bibliographic entries that naturally resemble previously published materials.
+Many plagiarism detection platforms simply calculate overall similarity percentages without adequately analysing the contextual significance of these similarities.
+Consequently, lecturers frequently spend considerable time manually reviewing generated reports to determine whether highlighted sections genuinely constitute plagiarism.
+The proposed system is a Plagiarism Checker Using Semantic Similarity Analysis designed to provide an intelligent, secure, accurate, and user-friendly platform for evaluating the originality of academic documents through contextual semantic analysis.
+Unlike traditional plagiarism detection systems that rely primarily on textual matching algorithms, the proposed system employs Natural Language Processing techniques and transformer-based semantic embeddings to compare documents according to their conceptual meaning.
+This enables the system to identify both direct plagiarism and sophisticated forms of paraphrased plagiarism that conventional systems frequently overlook.
+The operation of the proposed system begins with user authentication.
+System users, including students, lecturers, and administrators, securely access the application using registered usernames and passwords.
+After successful authentication, authorized users are redirected to dashboards corresponding to their assigned roles.
+Students can upload assignments, seminar papers, project reports, dissertations, or other academic documents for plagiarism analysis, while lecturers can review generated similarity reports and administrators manage users, repositories, system settings, and institutional documents.
+Following document upload, the system automatically extracts textual content from the submitted file.
+The extracted text undergoes several Natural Language Processing preprocessing operations, including text normalization, tokenization, removal of punctuation marks, elimination of stop words, lemmatization, and sentence segmentation.
+These preprocessing activities improve the quality of semantic analysis by removing unnecessary textual variations while preserving the conceptual meaning of the document.
+After preprocessing, the semantic analysis engine converts the processed text into contextual document embeddings using a transformer-based language model such as Sentence-BERT.
+These numerical embeddings represent the semantic content of the document within a multidimensional vector space.
+The generated embeddings are subsequently compared with embeddings stored in the institutional document repository using cosine similarity algorithms.
+The similarity engine calculates semantic similarity scores between the uploaded document and previously stored academic documents, thereby identifying conceptually related content regardless of differences in wording or grammatical structure.
+Functional requirements describe the specific operations and services that the proposed Plagiarism Checker Using Semantic Similarity Analysis must perform in order to satisfy user requirements and achieve the objectives of the study.
+They define the expected behaviour of the application by specifying the activities that each category of user can perform within the system.
+The proposed system supports three principal categories of users, namely System Administrator, Lecturer, and Student.
+Non-functional requirements describe the quality attributes that determine how efficiently, securely, reliably, and effectively the proposed Plagiarism Checker Using Semantic Similarity Analysis performs its intended operations.
+Unlike functional requirements, which specify the operations the system performs, non-functional requirements define the standards governing system performance, usability, reliability, maintainability, scalability, portability, security, and availability.
+The system architecture describes the structural organization of the proposed Plagiarism Checker Using Semantic Similarity Analysis and illustrates how its various software components interact to provide intelligent plagiarism detection services.
+The architecture defines the flow of information between users, application modules, the semantic similarity engine, and the centralized database while ensuring accuracy, security, scalability, maintainability, and efficient document processing.
+The proposed system adopts a four-tier architecture consisting of the Presentation Layer, Application Layer, Semantic Processing Layer, and Database Layer.
+This layered architecture separates user interaction, business logic, semantic analysis, and data storage into independent components, thereby improving system modularity, maintainability, scalability, and overall performance.
+The Presentation Layer serves as the graphical interface through which users interact with the application.
+It consists of responsive web pages that allow users to register, authenticate, upload academic documents, request plagiarism analysis, view similarity reports, manage profiles, and perform other authorized operations.
+The interface is accessible through standard web browsers on desktop computers, laptops, tablets, and smartphones.
+Different dashboards are presented according to user roles, including System Administrator, Lecturer, and Student.
+The Application Layer contains the business logic responsible for managing all application activities.
+This layer consists of the User Authentication Module, User Management Module, Document Upload Module, Repository Management Module, Plagiarism Analysis Controller, Report Generation Module, Notification Module, Audit Log Module, and Session Management Module.
+The application layer coordinates communication between the presentation layer, semantic processing layer, and database while enforcing system security policies and user access privileges.
+The Semantic Processing Layer represents the intelligent core of the proposed plagiarism checker.
+This layer performs all Natural Language Processing and semantic similarity operations required for plagiarism detection.
+When a document is uploaded, the semantic engine extracts textual content and performs preprocessing operations including tokenization, normalization, punctuation removal, stop-word removal, and lemmatization.
+The processed text is subsequently converted into contextual document embeddings using a transformer-based language model such as Sentence-BERT.
+The generated embeddings are compared with embeddings stored in the institutional repository using cosine similarity algorithms to determine semantic similarity scores.
+This layer also identifies semantically similar passages, computes overall originality percentages, and forwards the analysis results to the report generation module.
+The Database Layer provides centralized storage for all application data.
+It stores user accounts, user roles, uploaded academic documents, extracted textual content, semantic embeddings, plagiarism reports, similarity scores, activity logs, system configurations, and notification records.
+The database ensures efficient storage, retrieval, consistency, integrity, and security of institutional academic information while supporting continuous plagiarism analysis and report generation.
+The interaction among these four layers enables efficient processing of plagiarism detection requests.
+Students upload academic documents through the presentation layer, the application layer validates the submission, the semantic processing layer performs semantic similarity analysis, and the database stores both the uploaded document and the generated plagiarism report.
+Lecturers subsequently retrieve similarity reports from the database through the application layer for academic evaluation, while administrators oversee system management, repository maintenance, and user administration.
+The layered architecture provides several advantages over conventional plagiarism detection systems.
+It improves modularity by separating user interaction from semantic analysis, simplifies future software maintenance, enhances scalability, strengthens security, supports efficient database management, and enables independent enhancement of the semantic similarity engine without affecting other application components.
+Furthermore, the modular design facilitates the integration of more advanced Artificial Intelligence models as semantic similarity technologies continue to evolve.
+The system flowchart illustrates the logical sequence of activities performed by the proposed Plagiarism Checker Using Semantic Similarity Analysis.
+It describes how users interact with the application from authentication through document upload, semantic preprocessing, similarity computation, plagiarism report generation, and presentation of analysis results.
+The flowchart also demonstrates the decision-making processes involved in validating user credentials, uploaded documents, and similarity thresholds before plagiarism reports are generated.
+The process begins when a user accesses the application through a web browser.
+The system displays the login interface where the user enters valid authentication credentials.
+The authentication module verifies the supplied username and password against records stored in the database.
+If authentication fails, the system displays an appropriate error message and requests valid credentials before permitting access.
+Upon successful authentication, the user is redirected to the dashboard corresponding to the assigned role.
+Students and lecturers may upload academic documents in supported formats such as PDF, DOCX, or TXT.
+The uploaded document is validated to ensure that it satisfies acceptable file type and size requirements.
+Invalid documents are rejected, and the user is prompted to upload a valid file.
+Successfully uploaded documents are stored temporarily while the system extracts textual content for analysis.
+The Use Case Diagram provides a graphical representation of the interactions between external users (actors) and the proposed Plagiarism Checker Using Semantic Similarity Analysis.
+It illustrates the various services provided by the system and demonstrates how different categories of users interact with these services to accomplish specific tasks.
+The use case diagram serves as a high-level model that defines the functional requirements of the application from the users' perspective while illustrating the boundaries of the proposed system.
+The Entity Relationship Diagram (ERD) illustrates the logical structure of the database used by the proposed Plagiarism Checker Using Semantic Similarity Analysis.
+It identifies the major entities, their attributes, and the relationships that exist among them.
+The ERD provides the conceptual blueprint for implementing the relational database that supports user management, document storage, semantic similarity analysis, plagiarism reporting, and system administration.
+Proper database design ensures data integrity, minimizes redundancy, improves retrieval efficiency, and supports effective management of academic documents.
+The development of the proposed Plagiarism Checker Using Semantic Similarity Analysis required the collection of relevant information concerning plagiarism detection practices, academic integrity policies, document management procedures, Natural Language Processing techniques, semantic similarity algorithms, and user requirements within higher educational institutions.
+To obtain comprehensive and reliable information for the successful design and implementation of the proposed system, both primary and secondary methods of data collection were employed.
+Primary data were obtained through direct interaction with the prospective users of the system.
+These included lecturers, students, researchers, project supervisors, examination officers, and information technology personnel within tertiary institutions.
+Information was collected through interviews, observations, and informal discussions regarding the existing methods of detecting plagiarism, challenges encountered during originality assessment, weaknesses of conventional plagiarism detection software, document submission procedures, and user expectations for an intelligent plagiarism detection platform.
+The information gathered enabled the researcher to understand the practical challenges associated with plagiarism detection and identify the functional and non-functional requirements expected from the proposed system.
+Observation was also employed as a primary data collection method.
+Existing academic document submission procedures and plagiarism assessment practices were carefully studied to understand how assignments, seminar papers, project reports, dissertations, and research publications are currently managed within educational institutions.
+Particular attention was given to document submission workflows, manual verification procedures, the interpretation of plagiarism reports, and the limitations experienced when using existing plagiarism detection software.
+These observations provided valuable insights into operational processes that informed the design of the proposed system.
+The combination of primary and secondary data collection methods was considered appropriate because it provided comprehensive information necessary for the successful design and implementation of the proposed Plagiarism Checker Using Semantic Similarity Analysis.
+The integration of both approaches ensured that the developed system was based not only on established scientific knowledge but also on the practical needs of its intended users.
+Primary data collection enabled the researcher to obtain firsthand information regarding the operational challenges associated with plagiarism detection in higher educational institutions.
+Direct interaction with lecturers, students, researchers, supervisors, and information technology personnel provided valuable insights into existing plagiarism detection practices, user expectations, document submission workflows, and the limitations of currently available plagiarism detection software.
+These interactions ensured that the proposed system addresses actual institutional challenges rather than relying solely on theoretical assumptions.
+Information gathered from prospective users also assisted in identifying the functional requirements, usability expectations, security needs, and reporting features required for an effective plagiarism detection platform.
+Observation further complemented the primary data collection process by providing a realistic understanding of how plagiarism assessment is currently performed within educational environments.
+Through careful observation of document submission procedures, originality assessment workflows, and plagiarism report interpretation, the researcher identified operational inefficiencies, manual processes, and opportunities for automation.
+These observations significantly influenced the design of the proposed system by ensuring that it supports existing academic processes while improving efficiency through intelligent automation.
+Araujo, T., Helberger, N., Kruikemeier, S., & de Vreese, C.
+Perceptions about automated decision-making by artificial intelligence.
+Ashfaq, M., Yun, J., Yu, S., & Loureiro, S.
+I, chatbot: Modeling the determinants of users’ satisfaction and continuance intention of AI-powered service agents.
+Artificial intelligence in marketing: The use of chatbots in customer service.
+Journal of Marketing Theory and Practice, 29(3), 307–320.
+Chatbots in customer service: Their use, limitations and future directions.
+Proceedings of the IEEE International Conference on Systems, Man, and Cybernetics, 274–279.
+Crolic, C., Thomaz, F., Hadi, R., & Stephen, A.
+Blame the bot: Anthropomorphism and anger in customer-chatbot interactions.
+Journal of Marketing Research, 59(4), 1–18.
+H., Guha, A., Grewal, D., & Bressgott, T.
+How artificial intelligence will change the future of marketing.
+Journal of the Academy of Marketing Science, 48, 24–42.
+What makes users trust a chatbot for customer service?
+Proceedings of the 5th International Conference on Internet Science, 194–208.
+Gnewuch, U., Morana, S., & Maedche, A.
+Towards designing cooperative and social conversational agents for customer service.
+Proceedings of the International Conference on Information Systems, 1–17.
+Real conversations with artificial intelligence: A comparison between human–human online conversations and human–chatbot interactions.
+Computers in Human Behavior, 49, 245–250.
+Jain, M., Kumar, P., Kota, R., & Patel, S.
+Evaluating and informing the design of chatbots.
+Proceedings of the ACM on Human-Computer Interaction, 2(CSCW), 1–22.
+Kumar, V., Rajan, B., Venkatesan, R., & Lecinski, J.
+Understanding the role of artificial intelligence in customer service.
+Journal of the Academy of Marketing Science, 47(1), 1–25.
+“Like having a really bad PA”: The gulf between user expectation and experience of conversational agents.
+Luo, X., Tong, S., Fang, Z., & Qu, Z.
+humans: The impact of AI chatbot disclosure on customer purchases.
+N., Paluch, S., & Martins, A.
+Brave new world: Service robots in the frontline.
+Journal of Service Management, 29(5), 907–931.

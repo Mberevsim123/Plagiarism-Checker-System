@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf with context %}
+{% block title %}New check{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Check a document</h1><p>Upload a file or paste text. Each sentence is compared by meaning against the reference repository and previously submitted work.</p></div></div>
+<div class="grid grid-main">
+  <form class="card" id="check-form" method="post" enctype="multipart/form-data" data-loading>
+    {{ csrf() }}
+    <div class="card-body">
+      <div class="field"><label for="title">Document title</label><input id="title" type="text" name="title" value="{{ title }}" maxlength="200" placeholder="e.g. Essay — Climate change and agriculture"><div class="help">Optional. Defaults to the file name.</div></div>
+      <label class="label">Upload a file</label>
+      <div class="dropzone" data-info="dz-info" data-max-mb="{{ max_upload_mb }}">
+        <input type="file" name="file" accept=".pdf,.docx,.txt" aria-label="Choose a PDF, DOCX or TXT file">
+        <div class="dz-icon">{{ icon('upload', 'lg') }}</div>
+        <b>Drop your file here, or click to browse</b>
+        <small>PDF, DOCX or TXT · up to {{ max_upload_mb }} MB</small>
+      </div>
+      <div class="dz-file" id="dz-info">{{ icon('file') }}<span class="name"></span><small class="size"></small><button type="button" class="btn btn-ghost btn-sm btn-icon" data-clear-file aria-label="Remove file">{{ icon('x', 'sm') }}</button></div>
+      <div class="divider">or paste text</div>
+      <div class="field"><label for="text" class="sr-only">Document text</label>
+        <textarea id="text" name="text" data-counter="text-count" placeholder="Paste the text you want to check…">{{ text }}</textarea>
+        <div class="counter" id="text-count"></div></div>
+      <div class="alert alert-error" id="check-error" hidden>{{ icon('alert') }}<div class="msg">Choose a file or paste at least one full sentence of text.</div></div>
+    </div>
+    <div class="card-foot"><small>Your document is stored privately and visible only to you, lecturers and administrators.</small>
+      <button type="submit" class="btn">{{ icon('scan', 'sm') }}Analyse for plagiarism</button></div>
+  </form>
+  <div class="stack">
+    <div class="card"><div class="card-head"><h2>How it works</h2></div>
+      <ul class="list">
+        <li><span class="kpi-icon" style="width:32px;height:32px">{{ icon('file', 'sm') }}</span><div class="body"><b>1. Extract &amp; split</b><div class="meta">Text is extracted and split into sentences of four or more words.</div></div></li>
+        <li><span class="kpi-icon" style="width:32px;height:32px">{{ icon('layers', 'sm') }}</span><div class="body"><b>2. Semantic embedding</b><div class="meta">Sentences are normalised with a synonym lexicon and projected into an LSA concept space.</div></div></li>
+        <li><span class="kpi-icon" style="width:32px;height:32px">{{ icon('search', 'sm') }}</span><div class="body"><b>3. Match &amp; classify</b><div class="meta">Each sentence's closest source is found and classified as a direct match, paraphrase or original.</div></div></li>
+      </ul>
+    </div>
+    <div class="card"><div class="card-body">
+      <h3 style="margin-bottom:10px">Reading the result</h3>
+      <div class="legend" style="flex-direction:column;gap:8px;margin:0">
+        <span class="key"><i class="direct"></i>Direct match — near-identical wording</span>
+        <span class="key"><i class="para"></i>Paraphrased match — same meaning, reworded</span>
+        <span class="key"><i class="orig"></i>Original — no close source found</span>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

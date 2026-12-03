@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, flashes with context %}
+{% block auth %}
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div>
+      <a class="brand" href="{{ url_for('auth.login') }}"><span class="brand-mark">{{ icon('logo') }}</span><span><span class="brand-name">Plagiarism Checker</span><br><span class="brand-sub" style="color:#8fa6c4">Semantic similarity analysis</span></span></a>
+    </div>
+    <div>
+      <h1>Detect copied and paraphrased work, not just matching words.</h1>
+      <p>Every sentence is compared by meaning against a curated reference repository and other submissions, so reworded plagiarism is caught alongside direct copying.</p>
+      <ul class="features">
+        <li><span class="f-icon">{{ icon('layers') }}</span><div><b>Semantic matching</b><span>Synonym-aware LSA embeddings catch paraphrases that keyword tools miss.</span></div></li>
+        <li><span class="f-icon">{{ icon('eye') }}</span><div><b>Sentence-level evidence</b><span>See every flagged sentence side by side with its closest source.</span></div></li>
+        <li><span class="f-icon">{{ icon('shield') }}</span><div><b>Role-based access</b><span>Students see their own reports; lecturers and administrators review all.</span></div></li>
+      </ul>
+    </div>
+    <div class="foot">&copy; Plagiarism Checker Using Semantic Similarity Analysis</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      {{ flashes() }}
+      {% block card %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

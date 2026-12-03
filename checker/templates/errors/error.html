@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon with context %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="error-page"><div>
+  <div class="code">{{ code }}</div><h1>{{ title }}</h1><p>{{ message }}</p>
+  <a class="btn" href="{{ url_for('main.dashboard') }}">{{ icon('arrow-left', 'sm') }}Back to dashboard</a>
+</div></div>
+{% endblock %}
+{% block auth %}
+<div class="error-page" style="min-height:100vh"><div>
+  <div class="code">{{ code }}</div><h1>{{ title }}</h1><p>{{ message }}</p>
+  <a class="btn" href="{{ url_for('auth.login') }}">{{ icon('arrow-left', 'sm') }}Go to sign in</a>
+</div></div>
+{% endblock %}

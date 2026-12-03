@@ -1,0 +1,66 @@
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro verdict_badge(v) -%}
+{% if v == 'Plagiarism suspected' %}<span class="badge badge-crit">{{ icon('alert-octagon') }}{{ v }}</span>
+{% elif v == 'Review recommended' %}<span class="badge badge-warn">{{ icon('alert') }}{{ v }}</span>
+{% else %}<span class="badge badge-good">{{ icon('check-circle') }}{{ v or 'Likely original' }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro category_badge(c) -%}
+{% if c == 'Direct match' %}<span class="badge badge-crit">{{ icon('alert-octagon') }}Direct</span>
+{% elif c == 'Paraphrased match' %}<span class="badge badge-warn">{{ icon('alert') }}Paraphrased</span>
+{% else %}<span class="badge badge-good">{{ icon('check-circle') }}Original</span>{% endif %}
+{%- endmacro %}
+
+{% macro level(verdict) -%}
+{{ 'crit' if verdict == 'Plagiarism suspected' else 'warn' if verdict == 'Review recommended' else 'good' }}
+{%- endmacro %}
+
+{% macro score_meter(score, verdict=None) -%}
+<div class="score"><span>{{ score|pct }}</span><div class="meter {{ level(verdict) if verdict else '' }}"><i style="width:{{ [[(score or 0) * 100, 0]|max, 100]|min }}%"></i></div></div>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro post_button(action, label, fields={}, cls='btn-secondary btn-sm', icon_name=None, confirm=None, title=None) -%}
+<form method="post" action="{{ action }}" class="inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>{{ csrf() }}
+{%- for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor -%}
+<button type="submit" class="btn {{ cls }}"{% if title %} title="{{ title }}" aria-label="{{ title }}"{% endif %}>{% if icon_name %}{{ icon(icon_name, 'sm') }}{% endif %}{{ label }}</button></form>
+{%- endmacro %}
+
+{% macro empty(icon_name, title, text, action_url=None, action_label=None) -%}
+<div class="empty"><div class="e-icon">{{ icon(icon_name, 'lg') }}</div><b>{{ title }}</b><p>{{ text }}</p>
+{% if action_url %}<a class="btn" href="{{ action_url }}">{{ icon('plus', 'sm') }}{{ action_label }}</a>{% endif %}</div>
+{%- endmacro %}
+
+{% macro pagination(page, noun='items') -%}
+{% if page.total %}
+<div class="card-foot">
+  <small>Showing {{ page.first|num }}–{{ page.last|num }} of {{ page.total|num }} {{ noun }}</small>
+  {% if page.pages > 1 %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page.has_prev %}<a href="{{ url_with(page=page.page - 1) }}" aria-label="Previous page">{{ icon('chevron-left', 'sm') }}</a>{% else %}<span class="disabled">{{ icon('chevron-left', 'sm') }}</span>{% endif %}
+    {% for p in page.window() %}
+      {% if p is none %}<span>…</span>{% elif p == page.page %}<span class="current" aria-current="page">{{ p }}</span>{% else %}<a href="{{ url_with(page=p) }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="{{ url_with(page=page.page + 1) }}" aria-label="Next page">{{ icon('chevron-right', 'sm') }}</a>{% else %}<span class="disabled">{{ icon('chevron-right', 'sm') }}</span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro initials(name) -%}{{ ((name or '?').split()[:2] | map('first') | join)|upper }}{%- endmacro %}
+
+{% macro flashes() %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flashes" role="status" aria-live="polite">
+    {% for cat, m in msgs %}
+    {% set c = 'error' if cat == 'error' else 'success' if cat == 'success' else 'warning' if cat == 'warning' else 'info' %}
+    <div class="alert alert-{{ c }}">{{ icon('alert' if c in ('error', 'warning') else 'check-circle' if c == 'success' else 'info') }}<div class="msg">{{ m }}</div><button class="close" type="button" aria-label="Dismiss">{{ icon('x', 'sm') }}</button></div>
+    {% endfor %}
+  </div>
+  {% endif %}{% endwith %}
+{% endmacro %}

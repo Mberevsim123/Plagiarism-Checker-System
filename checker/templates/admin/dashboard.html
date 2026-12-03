@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, verdict_badge, score_meter, empty, post_button with context %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-eyebrow">Administrator</span>
+    <h1>System overview</h1>
+    <p>Detection activity, user accounts and the health of the semantic index — at a glance.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="{{ url_for('main.check') }}">{{ icon('scan', 'sm') }}New check</a>
+      <a class="btn btn-glass" href="{{ url_for('admin.repository') }}">{{ icon('db', 'sm') }}Repository</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orb"><b>{{ kpi.reports|num }}</b><span>reports</span></div>
+  </div>
+</section>
+{% if kpi.pending %}
+<div class="flashes"><div class="alert alert-warning">{{ icon('users') }}<div class="msg"><b>{{ kpi.pending }}</b> account{{ 's' if kpi.pending != 1 }} awaiting approval or deactivated. <a href="{{ url_for('admin.users', status='inactive') }}">Review accounts →</a></div></div></div>
+{% endif %}
+<div class="kpis">
+  <div class="kpi"><span class="kpi-icon">{{ icon('users') }}</span><div><div class="kpi-label">Users</div><div class="kpi-value">{{ kpi.users|num }}</div><div class="kpi-sub">{{ kpi.pending }} inactive</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('db') }}</span><div><div class="kpi-label">Repository sources</div><div class="kpi-value">{{ kpi.repo|num }}</div><div class="kpi-sub">{{ index_status.sentences|num }} indexed sentences</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('files') }}</span><div><div class="kpi-label">Reports generated</div><div class="kpi-value">{{ kpi.reports|num }}</div><div class="kpi-sub">{{ kpi.submissions|num }} submitted documents</div></div></div>
+  <div class="kpi"><span class="kpi-icon crit">{{ icon('alert-octagon') }}</span><div><div class="kpi-label">Plagiarism suspected</div><div class="kpi-value">{{ kpi.suspected|num }}</div><div class="kpi-sub">{{ (kpi.suspected / kpi.reports)|pct if kpi.reports else '0%' }} of reports · avg similarity {{ kpi.avg|pct }}</div></div></div>
+</div>
+
+<div class="grid grid-main" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-head"><div><h2>Reports per day</h2><p>Documents analysed in the last 14 days (UTC)</p></div><b class="kpi-value" style="font-size:20px">{{ trend|sum(attribute='n') }}</b></div>
+    <div class="card-body">
+      <div class="cols" role="img" aria-label="Reports per day over the last 14 days">
+        {% for t in trend %}
+        <div class="col {{ 'zero' if not t.n }}" tabindex="0" aria-label="{{ t.day.strftime('%d %b') }}: {{ t.n }} reports"><i style="height:{{ (t.n / trend_max * 100) if t.n else 2 }}%"></i><span class="tip">{{ t.day.strftime('%a %d %b') }} · <b>{{ t.n }}</b> report{{ 's' if t.n != 1 }}</span></div>
+        {% endfor %}
+      </div>
+      <div class="col-axis"><span>{{ trend[0].day.strftime('%d %b') }}</span><span>{{ trend[7].day.strftime('%d %b') }}</span><span>Today</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Verdicts</h2><p>All reports to date</p></div></div>
+    <div class="card-body">
+      {% set vmax = [verdicts.values()|max if verdicts else 0, 1]|max %}
+      {% for v, cls, ic in [('Plagiarism suspected', 'crit', 'alert-octagon'), ('Review recommended', 'warn', 'alert'), ('Likely original', 'good', 'check-circle')] %}
+      {% set n = verdicts.get(v, 0) %}
+      <div class="hbar"><span class="key" style="font-size:13px">{{ icon(ic, 'sm') }}{{ v }}</span><div class="track"><i class="sw {{ cls }}" style="width:{{ n / vmax * 100 }}%;border-radius:0 4px 4px 0"></i></div><span class="val">{{ n }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card">
+    <div class="card-head"><div><h2>Latest reports</h2></div><a class="btn btn-secondary btn-sm" href="{{ url_for('main.all_reports') }}">All reports</a></div>
+    {% if recent %}
+    <div class="table-wrap"><table class="table table-cards"><thead><tr><th>Document</th><th>Similarity</th><th>Verdict</th></tr></thead><tbody>
+      {% for r in recent %}<tr data-href="{{ url_for('main.report', rid=r.report_id) }}"><td class="title-cell"><a href="{{ url_for('main.report', rid=r.report_id) }}">{{ r.title }}</a><small>{{ r.full_name or 'Deleted user' }} · {{ r.created_at|dt }}</small></td><td data-label="Similarity">{{ score_meter(r.overall_score, r.verdict) }}</td><td data-label="Verdict">{{ verdict_badge(r.verdict) }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{{ empty('files', 'No reports yet', 'Reports appear here once users start checking documents.') }}{% endif %}
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><div><h2>Semantic index</h2><p>Fitted on repository + background corpus</p></div>{{ post_button(url_for('admin.repository'), 'Rebuild', {'action': 'rebuild'}, 'btn-secondary btn-sm', 'refresh') }}</div>
+      <div class="card-body"><dl class="dl">
+        <dt>Model</dt><dd><span class="badge badge-info">{{ icon('cpu') }}{{ index_status.model }}</span></dd>
+        <dt>Indexed</dt><dd>{{ index_status.sentences|num }} sentences · {{ index_status.documents|num }} documents</dd>
+        <dt>Last built</dt><dd>{{ index_status.built_at|dt }} UTC ({{ '%.1f'|format(index_status.build_seconds) }}s)</dd>
+        <dt>Cached</dt><dd>{{ index_status.cached_submissions|num }} submission embeddings</dd>
+      </dl></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Recent activity</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.logs') }}">View log</a></div>
+      <ul class="list">{% for a in activity %}
+        <li><span class="dot"></span><div class="body"><b>{{ a.full_name or 'Anonymous' }}</b> <span class="text-2">{{ a.action }}</span><div class="meta">{{ a.created_at|dt }}</div></div></li>
+      {% else %}<li class="muted">No activity yet.</li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

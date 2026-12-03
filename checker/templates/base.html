@@ -1,0 +1,118 @@
+{% from '_macros.html' import icon, csrf, initials, flashes with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0f2541" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1522" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Detect copied and paraphrased text with sentence-level semantic similarity analysis.">
+  <meta name="application-name" content="Plagiarism Checker">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Similarity">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>{% block title %}{% endblock %} · Plagiarism Checker</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=app_version) }}">
+  <script src="{{ url_for('static', filename='js/theme.js', v=app_version) }}"></script>
+</head>
+<body class="{{ 'is-app' if current_user else 'is-auth' }}">
+{% include '_icons.html' %}
+
+{% if current_user %}
+{% set ep = request.endpoint or '' %}
+{% set is_reports = ep in ('main.history', 'main.all_reports', 'main.report', 'main.document') %}
+<a class="skip-link" href="#content">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-top">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark">{{ icon('logo') }}</span>
+        <span><span class="brand-name">Plagiarism Checker</span><br><span class="brand-sub">Semantic similarity analysis</span></span>
+      </a>
+      <button class="drawer-close" type="button" data-nav-toggle aria-label="Close menu">{{ icon('x') }}</button>
+    </div>
+    <nav class="nav">
+      {% if current_user.role == 'Administrator' %}
+        <div class="nav-label">Overview</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep == 'admin.dashboard' }}">{{ icon('grid') }}Dashboard</a>
+        <a href="{{ url_for('main.all_reports') }}" class="{{ 'active' if ep in ('main.all_reports', 'main.report') }}">{{ icon('file') }}Reports</a>
+        <a href="{{ url_for('admin.evaluation') }}" class="{{ 'active' if ep == 'admin.evaluation' }}">{{ icon('chart') }}Evaluation</a>
+        <div class="nav-label">Manage</div>
+        <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep == 'admin.users' }}">{{ icon('users') }}Users{% if pending_users %}<span class="count" title="Accounts awaiting approval">{{ pending_users }}</span>{% endif %}</a>
+        <a href="{{ url_for('admin.repository') }}" class="{{ 'active' if ep in ('admin.repository', 'main.document') }}">{{ icon('db') }}Repository</a>
+        <a href="{{ url_for('admin.logs') }}" class="{{ 'active' if ep == 'admin.logs' }}">{{ icon('activity') }}Activity log</a>
+        <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if ep == 'admin.settings' }}">{{ icon('sliders') }}Settings</a>
+        <div class="nav-label">Tools</div>
+        <a href="{{ url_for('main.check') }}" class="{{ 'active' if ep == 'main.check' }}">{{ icon('scan') }}New check</a>
+      {% else %}
+        <div class="nav-label">Workspace</div>
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">{{ icon('grid') }}Dashboard</a>
+        <a href="{{ url_for('main.check') }}" class="{{ 'active' if ep == 'main.check' }}">{{ icon('scan') }}New check</a>
+        <a href="{{ url_for('main.history') }}" class="{{ 'active' if ep in ('main.history', 'main.report', 'main.document') }}">{{ icon('files') }}My reports</a>
+        {% if current_user.role == 'Lecturer' %}
+        <div class="nav-label">Teaching</div>
+        <a href="{{ url_for('main.all_reports') }}" class="{{ 'active' if ep == 'main.all_reports' }}">{{ icon('file') }}All submissions</a>
+        {% endif %}
+      {% endif %}
+      <div class="nav-label">Account</div>
+      <a href="{{ url_for('main.profile') }}" class="{{ 'active' if ep == 'main.profile' }}">{{ icon('user') }}Profile</a>
+      <button class="nav-btn" type="button" data-theme-toggle>{{ icon('moon') }}<span>Switch theme</span></button>
+      <button class="nav-btn install-btn" type="button" data-install hidden>{{ icon('download') }}<span>Install app</span></button>
+    </nav>
+    <div class="sidebar-user">
+      <span class="avatar">{{ initials(current_user.full_name) }}</span>
+      <span class="who"><b>{{ current_user.full_name }}</b><span>{{ current_user.role }}</span></span>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button></form>
+    </div>
+  </aside>
+  <div class="scrim" data-nav-toggle></div>
+  <div class="main">
+    <header class="topbar">
+      <a class="topbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="Home"><span class="brand-mark">{{ icon('logo') }}</span></a>
+      <div class="crumbs">{% block crumbs %}<b>{{ self.title() }}</b>{% endblock %}</div>
+      <div class="spacer"></div>
+      {% if ep != 'main.check' %}<a class="btn btn-sm hide-sm" href="{{ url_for('main.check') }}">{{ icon('plus', 'sm') }}New check</a>{% endif %}
+      <button class="btn btn-ghost btn-icon theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode"><span class="sun">{{ icon('moon') }}</span><span class="moon">{{ icon('sun') }}</span></button>
+      <a class="topbar-avatar" href="{{ url_for('main.profile') }}" aria-label="Your profile"><span class="avatar">{{ initials(current_user.full_name) }}</span></a>
+    </header>
+    <main class="content" id="content">
+      {{ flashes() }}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer"><span>&copy; Plagiarism Checker Using Semantic Similarity Analysis</span><span>v{{ app_version }}</span></footer>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  {% if current_user.role == 'Administrator' %}
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep == 'admin.dashboard' }}">{{ icon('grid') }}<span>Home</span></a>
+    <a href="{{ url_for('main.all_reports') }}" class="{{ 'active' if is_reports }}">{{ icon('files') }}<span>Reports</span></a>
+  {% else %}
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">{{ icon('grid') }}<span>Home</span></a>
+    <a href="{{ url_for('main.history') }}" class="{{ 'active' if is_reports }}">{{ icon('files') }}<span>Reports</span></a>
+  {% endif %}
+  <a href="{{ url_for('main.check') }}" class="tab-fab{{ ' active' if ep == 'main.check' }}" aria-label="New check"><span class="fab">{{ icon('plus') }}</span><span>Check</span></a>
+  {% if current_user.role == 'Administrator' %}
+    <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep == 'admin.users' }}">{{ icon('users') }}<span>Users</span>{% if pending_users %}<i class="dot-badge" aria-label="{{ pending_users }} pending"></i>{% endif %}</a>
+  {% elif current_user.role == 'Lecturer' %}
+    <a href="{{ url_for('main.all_reports') }}" class="{{ 'active' if ep == 'main.all_reports' }}">{{ icon('file') }}<span>All</span></a>
+  {% else %}
+    <a href="{{ url_for('main.profile') }}" class="{{ 'active' if ep == 'main.profile' }}">{{ icon('user') }}<span>Profile</span></a>
+  {% endif %}
+  <button type="button" data-nav-toggle aria-label="More options">{{ icon('menu') }}<span>More</span></button>
+</nav>
+
+<div class="loading" id="loading" role="alert" aria-live="assertive"><div class="box"><div class="spinner"></div><b>Analysing document</b><div class="steps"></div><small>Large documents can take up to a minute.</small></div></div>
+{% else %}
+  {% block auth %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js', v=app_version) }}" defer></script>
+</body>
+</html>

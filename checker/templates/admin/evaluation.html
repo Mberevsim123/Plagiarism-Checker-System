@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, empty with context %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Engine evaluation</h1><p>Detection performance of the semantic engine against baselines on the labelled passage set (<code class="mono">python evaluate.py</code>).</p></div></div>
+{% if results %}
+{% set best = results.get('semantic') %}
+{% if best %}
+<div class="kpis">
+  <div class="kpi"><span class="kpi-icon good">{{ icon('check-circle') }}</span><div><div class="kpi-label">F1 score</div><div class="kpi-value">{{ '%.2f'|format(best.f1) }}</div><div class="kpi-sub">proposed semantic engine</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('chart') }}</span><div><div class="kpi-label">ROC AUC</div><div class="kpi-value">{{ '%.2f'|format(best.auc) }}</div><div class="kpi-sub">threshold-independent</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('percent') }}</span><div><div class="kpi-label">Precision / recall</div><div class="kpi-value">{{ best.precision|pct }} / {{ best.recall|pct }}</div><div class="kpi-sub">test split, n = {{ best.n_test }}</div></div></div>
+  <div class="kpi"><span class="kpi-icon">{{ icon('zap') }}</span><div><div class="kpi-label">Query time</div><div class="kpi-value">{{ '%.1f'|format(best.query_ms) }} ms</div><div class="kpi-sub">per passage</div></div></div>
+</div>
+{% endif %}
+<div class="card">
+  <div class="card-head"><div><h2>Method comparison</h2><p>Test-split metrics with each method's own validation-tuned threshold</p></div></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Method</th><th class="right">Accuracy</th><th class="right">Precision</th><th class="right">Recall</th><th class="right">F1</th><th class="right">AUC</th><th class="right">Top-1 source</th><th class="right">Threshold</th></tr></thead>
+    <tbody>{% for key, m in results.items() %}
+      <tr{% if key == 'semantic' %} style="background:var(--primary-soft)"{% endif %}><td class="title-cell">{{ m.name }}</td>
+      <td class="right">{{ m.accuracy|pct }}</td><td class="right">{{ m.precision|pct }}</td><td class="right">{{ m.recall|pct }}</td>
+      <td class="right"><b>{{ '%.2f'|format(m.f1) }}</b></td><td class="right">{{ '%.2f'|format(m.auc) }}</td><td class="right">{{ m.top1|pct }}</td><td class="right mono">{{ '%.3f'|format(m.threshold) }}</td></tr>
+    {% endfor %}</tbody></table></div>
+</div>
+<div class="card">
+  <div class="card-head"><div><h2>Detection rate by type of plagiarism</h2><p>Share of plagiarised passages detected on the test split</p></div></div>
+  <div class="table-wrap"><table class="table">
+    {% set cats = (results.values()|first).cat_recall.keys()|list %}
+    <thead><tr><th>Method</th>{% for c in cats %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for key, m in results.items() %}
+      <tr><td class="title-cell">{{ m.name }}</td>{% for c in cats %}{% set v = m.cat_recall[c] %}
+        <td>{{ '' }}<div class="score"><span style="min-width:38px">{{ v|pct }}</span><div class="meter"><i style="width:{{ v * 100 }}%"></i></div></div></td>{% endfor %}</tr>
+    {% endfor %}</tbody></table></div>
+</div>
+{% if charts %}
+<div class="grid grid-3">{% for c in charts %}<div class="card"><div class="card-body"><img src="{{ url_for('admin.evaluation_chart', name=c) }}" alt="Evaluation chart {{ c }}" style="width:100%;border-radius:8px;background:#fff"></div></div>{% endfor %}</div>
+{% endif %}
+{% else %}
+<div class="card">{{ empty('chart', 'No evaluation results', 'Run python evaluate.py to benchmark the engine. Results are written to data/eval_results.json.') }}</div>
+{% endif %}
+{% endblock %}
