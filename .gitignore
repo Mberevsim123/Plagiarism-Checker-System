@@ -17,3 +17,4 @@ deploy/*.env
 # superseded files from v1 (not used by the app)
 /static/
 /README.txt
+

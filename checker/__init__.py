@@ -39,6 +39,7 @@ def create_app(overrides=None):
 
     _production_checks(app)
 
+    app.config['REVISION'] = _revision()
     dbmod.init_db(app)
     app.teardown_appcontext(dbmod.close_db)
 
@@ -60,6 +61,18 @@ def create_app(overrides=None):
     _register_error_handlers(app)
     _register_cli(app)
     return app
+
+
+def _revision():
+    """Deployed commit: the REVISION file written by CI, else Railway's git SHA, else 'dev'."""
+    try:
+        with open(os.path.join(ROOT, 'REVISION')) as f:
+            rev = f.read().strip()
+            if rev:
+                return rev
+    except OSError:
+        pass
+    return os.environ.get('RAILWAY_GIT_COMMIT_SHA') or 'dev'
 
 
 def _production_checks(app):

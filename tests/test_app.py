@@ -260,7 +260,8 @@ def test_profile_update_and_password_change(app, student):
 
 def test_security_headers_and_health(app):
     r = app.test_client().get('/healthz')
-    assert r.status_code == 200 and r.get_json() == {'status': 'ok'}
+    body = r.get_json()
+    assert r.status_code == 200 and body['status'] == 'ok' and body['version'] and body['revision']
     assert "frame-ancestors 'none'" in r.headers['Content-Security-Policy']
     assert r.headers['X-Content-Type-Options'] == 'nosniff'
 
@@ -312,3 +313,41 @@ def test_railway_volume_sets_instance_dir(tmp_path, monkeypatch):
         monkeypatch.delenv('RAILWAY_ENVIRONMENT')
         monkeypatch.delenv('RAILWAY_VOLUME_MOUNT_PATH')
         importlib.reload(config)
+
+
+def _make_pdf(text):
+    """Build a minimal single-page PDF containing `text` (no external libraries)."""
+    stream = 'BT /F1 11 Tf 40 760 Td 14 TL ' + ' '.join(
+        '(' + line.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)') + ") '" for line in text) + ' ET'
+    objs = ['<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
+            '/Resources << /Font << /F1 5 0 R >> >> >>',
+            f'<< /Length {len(stream)} >>\nstream\n{stream}\nendstream',
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+    out, offsets = b'%PDF-1.4\n', []
+    for i, o in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f'{i} 0 obj\n{o}\nendobj\n'.encode()
+    xref = len(out)
+    out += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode()
+    out += ''.join(f'{o:010d} 00000 n \n' for o in offsets).encode()
+    out += f'trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode()
+    return out
+
+
+def test_upload_pdf(student):
+    lines = ['Global warming is caused mainly by the release of greenhouse',
+             'gases from burning fossil fuels. These gases trap heat in the',
+             'atmosphere and raise the average temperature of the planet.']
+    data = {'text': '', 'csrf_token': token(student, '/check'), 'file': (io.BytesIO(_make_pdf(lines)), 'essay.pdf')}
+    r = student.post('/check', data=data, content_type='multipart/form-data')
+    assert r.status_code == 302, r.get_data(as_text=True)[:300]
+    html = student.get(r.location).get_data(as_text=True)
+    assert 'Direct match' in html and 'Repository source 1' in html
+
+
+def test_upload_corrupt_pdf(student):
+    data = {'text': '', 'csrf_token': token(student, '/check'), 'file': (io.BytesIO(b'%PDF-1.4 garbage'), 'bad.pdf')}
+    r = student.post('/check', data=data, content_type='multipart/form-data')
+    assert r.status_code == 400

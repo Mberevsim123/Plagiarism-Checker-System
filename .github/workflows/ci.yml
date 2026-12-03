@@ -1,4 +1,13 @@
-name: CI
+name: CI/CD
+
+# Every push and pull request is tested. A push to main that passes every gate is deployed to Railway
+# automatically and verified against the live /healthz endpoint.
+#
+# Deployment needs (Settings → Secrets and variables → Actions):
+#   secret   RAILWAY_TOKEN    Railway *project* token for the production environment
+#   variable RAILWAY_SERVICE  Railway service name or ID (e.g. plagiarism-checker)
+#   variable PRODUCTION_URL   Public URL, e.g. https://plagiarism-checker.up.railway.app (enables post-deploy checks)
+# Without RAILWAY_TOKEN the deploy job is skipped with a warning; CI still runs.
 
 on:
   push:
@@ -8,21 +17,24 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
+env:
+  PYTHON_VERSION: '3.11'
+
 jobs:
   test:
-    name: Tests (Python 3.11)
+    name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Install dependencies
@@ -31,9 +43,9 @@ jobs:
           pip install -r requirements.txt pytest==8.4.2
       - name: Compile check
         run: python -m compileall -q checker engine.py config.py app.py evaluate.py
-      - name: Run test suite
+      - name: Unit & integration tests
         run: python -m pytest -q
-      - name: Production smoke test (gunicorn + /healthz)
+      - name: Production smoke test (Gunicorn)
         env:
           APP_ENV: production
           SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
@@ -44,16 +56,31 @@ jobs:
           PORT: '8000'
         run: |
           gunicorn -c gunicorn.conf.py app:app --daemon --pid gunicorn.pid
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"ok"'
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"status":"ok"'
           curl -fsS http://127.0.0.1:8000/login | grep -q 'Welcome back'
+          curl -fsS http://127.0.0.1:8000/sw.js | grep -q 'offline'
           curl -fsSI http://127.0.0.1:8000/static/manifest.webmanifest | grep -qi 'manifest+json'
           kill "$(cat gunicorn.pid)"
 
-  docker:
-    name: Docker image builds
+  audit:
+    name: Dependency audit
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: pip-audit (known vulnerabilities)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --progress-spinner off
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: test
     steps:
       - uses: actions/checkout@v4
@@ -67,12 +94,94 @@ jobs:
           tags: plagiarism-checker:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Run container and check health
+      - name: Run container with a volume and check health
         run: |
-          docker run -d --name app -p 8000:8000 \
+          docker volume create ci-data
+          docker run -d --name app -p 8000:8000 -v ci-data:/app/instance \
             -e SECRET_KEY=ci-only -e ADMIN_USERNAME=ciadmin -e ADMIN_PASSWORD=ci-Admin-Passw0rd \
             -e SESSION_COOKIE_SECURE=false plagiarism-checker:ci
-          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"ok"'
-          docker exec app id -un | grep -q '^app$' || docker exec app sh -c 'ps -o user= -p 1'
-          docker logs app | tail -20
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/healthz | grep -q '"status":"ok"'
+          echo "Gunicorn runs as: $(docker exec app ps -o user= -p 1 2>/dev/null || docker exec app id -un)"
+          docker exec app sh -c 'test -f /app/instance/plagiarism.sqlite' && echo "database created on volume"
+      - name: Container logs
+        if: always()
+        run: docker logs app 2>&1 | tail -40 || true
+
+  deploy:
+    name: Deploy to Railway
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [test, audit, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Check deployment configuration
+        id: cfg
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Deploy skipped::Add the RAILWAY_TOKEN secret (and RAILWAY_SERVICE / PRODUCTION_URL variables) to enable automatic deployment."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.enabled == 'true'
+
+      - name: Stamp revision
+        if: steps.cfg.outputs.enabled == 'true'
+        run: echo "${GITHUB_SHA}" > REVISION
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          node-version: '20'
+
+      - name: Install Railway CLI
+        if: steps.cfg.outputs.enabled == 'true'
+        run: npm install -g @railway/cli && railway --version
+
+      - name: Deploy
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          if [ -n "$RAILWAY_SERVICE" ]; then
+            railway up --ci --service "$RAILWAY_SERVICE"
+          else
+            railway up --ci
+          fi
+
+      - name: Verify the new release is live
+        if: steps.cfg.outputs.enabled == 'true' && env.PRODUCTION_URL != ''
+        run: |
+          url="${PRODUCTION_URL%/}"
+          echo "Waiting for $url to serve revision ${GITHUB_SHA} ..."
+          for i in $(seq 1 60); do
+            body=$(curl -fsS --max-time 10 "$url/healthz" || true)
+            if echo "$body" | grep -q "\"revision\":\"${GITHUB_SHA}\"" && echo "$body" | grep -q '"status":"ok"'; then
+              echo "Live: $body"; break
+            fi
+            [ "$i" = 60 ] && { echo "::error::$url did not serve revision ${GITHUB_SHA} within 10 minutes (last: $body)"; exit 1; }
+            sleep 10
+          done
+          curl -fsS --max-time 10 "$url/login" | grep -q 'Welcome back'
+          curl -fsSI --max-time 10 "$url/login" | grep -qi 'content-security-policy'
+          echo "Post-deploy checks passed."
+
+      - name: Summary
+        if: always() && steps.cfg.outputs.enabled == 'true'
+        run: |
+          {
+            echo "### Railway deployment"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Service: ${RAILWAY_SERVICE:-default}"
+            [ -n "$PRODUCTION_URL" ] && echo "- URL: $PRODUCTION_URL"
+            echo "- Result: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -38,7 +38,7 @@ checker/
 data/                seed passages, background corpus, evaluation results
 tests/               pytest suite (python -m pytest -q)
 railway.json         Railway build/deploy settings
-.github/workflows/   CI: tests, production smoke test, Docker build
+.github/workflows/   CI/CD: tests, audit, Docker build, Railway deploy + verification
 ```
 
 The semantic index is rebuilt automatically whenever the repository changes (each worker detects the change from
@@ -65,26 +65,45 @@ The interface is responsive from 320 px phones to wide desktops and is an instal
 - **Install:** "Add to Home Screen" on iOS/Android, or *Install app* in Chrome/Edge on desktop. Static assets are cached and an offline page is shown without a connection. Private pages and reports are never cached.
 - **Accessibility:** light and dark themes (follows the OS, with a manual toggle), keyboard navigation, reduced-motion and Windows high-contrast support, and status shown with icon + label, never colour alone.
 
-## Deploy to Railway
+## CI/CD and deployment to Railway
 
-The repository is ready for Railway: `railway.json` (Dockerfile build, `/healthz` health check, restart policy),
-`Dockerfile` + `docker-entrypoint.sh` (non-root, volume permissions handled), and GitHub Actions CI.
+```
+push / PR ──► Test ──┬──► Docker image ──┐
+                     │                   ├──► Deploy to Railway ──► verify live /healthz revision
+            Audit ───┴───────────────────┘        (main only, all gates green)
+```
 
-1. **Push to GitHub.** CI (`.github/workflows/ci.yml`) runs the test suite, a production Gunicorn smoke test and a
-   Docker build/run on every push.
-2. **Create the service.** Railway → *New Project* → *Deploy from GitHub repo* → pick this repository. Railway
-   detects `railway.json` and builds the Dockerfile.
-3. **Attach a volume** (required, because data lives in SQLite): service → *Settings → Volumes* → *Add volume*, mount path
-   **`/app/instance`**. Without it the database is reset on every deploy (the app logs a warning).
-4. **Set variables:** service → *Variables → Raw Editor* → paste the contents of `deploy/railway.production.env`
-   (generated locally with a random `SECRET_KEY` and admin password; the file is git-ignored). `PORT` is provided by Railway.
-5. **Auto-deploy only green builds:** service → *Settings → Source* → enable **Wait for CI**. Each push to `main` then
-   deploys automatically once GitHub Actions passes.
-6. **Domain:** *Settings → Networking → Generate Domain* (or add a custom domain). Sign in with `ADMIN_USERNAME` /
-   `ADMIN_PASSWORD`, then change the password from *Profile*.
+`.github/workflows/ci.yml` runs on every push and pull request:
 
-Keep **one replica**: SQLite and the volume belong to a single instance. Scale up with `WEB_CONCURRENCY` (each
-worker holds the semantic index in memory, roughly 150–250 MB).
+| Job | What it checks |
+|---|---|
+| **Test** | compile check, full pytest suite, production Gunicorn smoke test (health, login, service worker, manifest) |
+| **Dependency audit** | `pip-audit` against known vulnerabilities in `requirements.txt` |
+| **Docker image** | builds the image, runs it with a volume, checks `/healthz` and that the database is created |
+| **Deploy** | *push to `main` only, after all three pass:* `railway up` with the commit SHA stamped into the build, then waits until the live `/healthz` reports that exact revision and checks the login page and security headers |
+
+Pull requests are tested but never deployed. Deploys never overlap and are never cancelled mid-way.
+
+### One-time Railway setup
+
+1. **Create the service.** Railway → *New Project* → *Empty Project* → *Create* → *Empty Service*, named for example
+   `plagiarism-checker`. (Deploys come from GitHub Actions, so do **not** also enable Railway's own GitHub auto-deploy,
+   which would deploy every commit twice.)
+2. **Attach a volume** (required, because data lives in SQLite): service → *Settings → Volumes* → mount path **`/app/instance`**.
+3. **Variables:** service → *Variables → Raw Editor* → paste `deploy/railway.production.env` (generated locally
+   with a random `SECRET_KEY` and admin password; git-ignored). Railway provides `PORT`.
+4. **Domain:** *Settings → Networking → Generate Domain*.
+5. **Project token:** *Project Settings → Tokens* → create a token for the **production** environment.
+6. **GitHub** → repository *Settings → Secrets and variables → Actions*:
+   - Secret `RAILWAY_TOKEN` = the project token
+   - Variable `RAILWAY_SERVICE` = the service name (e.g. `plagiarism-checker`)
+   - Variable `PRODUCTION_URL` = the generated domain, e.g. `https://plagiarism-checker-production.up.railway.app`
+7. Re-run the latest workflow (*Actions → CI/CD → Re-run all jobs*) or push to `main`. From then on, every green
+   push to `main` deploys automatically. Sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD` and change the password.
+
+Until `RAILWAY_TOKEN` is set, the deploy job is skipped with a warning and the rest of CI still runs.
+Keep **one replica**: SQLite and the volume belong to a single instance. `GET /healthz` returns
+`{"status", "version", "revision"}`.
 
 ### Other hosts (Docker)
 

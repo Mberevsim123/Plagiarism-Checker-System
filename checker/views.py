@@ -45,11 +45,13 @@ def _load_report(rid):
 
 @bp.route('/healthz')
 def healthz():
+    from . import __version__
+    info = {'version': __version__, 'revision': current_app.config.get('REVISION', 'dev')}
     try:
         scalar('SELECT 1')
-        return {'status': 'ok'}
+        return {'status': 'ok', **info}
     except Exception:  # noqa: BLE001
-        return {'status': 'error'}, 503
+        return {'status': 'error', **info}, 503
 
 
 @bp.route('/sw.js')
