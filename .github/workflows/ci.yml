@@ -140,7 +140,7 @@ jobs:
         if: steps.cfg.outputs.enabled == 'true'
         run: echo "${GITHUB_SHA}" > REVISION
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.cfg.outputs.enabled == 'true'
         with:
           node-version: '20'
